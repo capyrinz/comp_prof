@@ -1,16 +1,25 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:network_layer/network_layer.dart';
 import 'package:ui_kit/ui_kit.dart';
-import 'package:network_layer/network_layer.dart'; // <--- ДОБАВИЛИ ИМПОРТ ЛОГГЕРА
-import '../../data/session_manager.dart';
-import 'onboarding_screen.dart';
+
+import '../../domain/repositories/session_repository.dart';
+import '../di/dependency_scope.dart';
+import '../navigation/app_routes.dart';
 import 'landing_screen.dart';
+import 'onboarding_screen.dart';
+import 'registration_screen.dart';
 import 'statistics_screen.dart';
 
-/// Экран заставки (Splash Screen).
-/// 
+/// Экран заставки, выбирающий стартовый экран по состоянию сессии.
+///
+/// Назначение: после первого запуска показывать три экрана онбординга,
+/// затем registration/login; при повторном запуске восстанавливать
+/// последний экран авторизованного пользователя.
+///
 /// Дата создания: 15-11-2026
-/// Автор создания: [Твой номер]
+/// Автор создания: 7
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -19,57 +28,67 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  late final SessionRepository _session;
+  bool _navigationStarted = false;
+
   @override
   void initState() {
     super.initState();
-    debugPrint("[SplashScreen]: Жизненный цикл — initState");
-    
+    AppLogger.info('SplashScreen', 'Жизненный цикл', 'initState');
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_navigationStarted) return;
+    _navigationStarted = true;
+    _session = DependencyScope.of(context).sessionRepository;
     _navigateToNextScreen();
   }
 
-  /// Проверяем сессию и последний экран, затем переходим
   Future<void> _navigateToNextScreen() async {
-    // Ждем 2 секунды для красоты
-    await Future.delayed(const Duration(seconds: 2));
-    
+    final SessionRepository session = _session;
+
+    await Future<void>.delayed(const Duration(seconds: 2));
     if (!mounted) return;
 
-    // Проверяем, авторизован ли пользователь
-    bool isLoggedIn = await SessionManager.isLoggedIn();
+    final bool isLoggedIn = await session.isLoggedIn();
+    if (!mounted) return;
 
-    // ВАЖНО: Проверяем mounted после каждого await, чтобы не было ошибки BuildContext
-    if (!mounted) return; 
+    final Widget destination;
+    final String routeName;
 
     if (isLoggedIn) {
-      // Если авторизован, смотрим последний экран
-      String lastScreen = await SessionManager.getLastScreen();
-      
-      if (!mounted) return; // Проверка перед навигацией
+      final String lastScreen = await session.getLastScreen();
+      if (!mounted) return;
 
-      if (lastScreen == 'statistics') {
-        AppLogger.info('SplashScreen', 'Навигация', 'Возврат на экран Статистики');
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => const StatisticsScreen()),
-        );
-      } else {
-        // По умолчанию - на главный экран
-        AppLogger.info('SplashScreen', 'Навигация', 'Возврат на главный экран');
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => const LandingScreen()),
-        );
-      }
+      final bool restoreStatistics =
+          lastScreen == AppRoutes.statistics || lastScreen == 'statistics';
+      destination = restoreStatistics
+          ? const StatisticsScreen()
+          : const LandingScreen();
+      routeName = restoreStatistics ? AppRoutes.statistics : AppRoutes.landing;
+      AppLogger.info('SplashScreen', 'Навигация', 'Восстановление: $routeName');
     } else {
-      // Если не авторизован - на онбординг
-      AppLogger.info('SplashScreen', 'Навигация', 'Переход на экран приветствия');
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const OnboardingScreen()),
-      );
+      final bool onboardingCompleted = await session.isOnboardingCompleted();
+      if (!mounted) return;
+
+      destination = onboardingCompleted
+          ? const RegistrationScreen()
+          : const OnboardingScreen();
+      routeName = onboardingCompleted
+          ? AppRoutes.registration
+          : AppRoutes.onboarding;
+      AppLogger.info('SplashScreen', 'Навигация', 'Старт: $routeName');
     }
+
+    await Navigator.of(context)
+        .pushReplacement(AppRoutes.route(routeName, destination));
   }
 
   @override
   void dispose() {
-    debugPrint("[SplashScreen]: Жизненный цикл — dispose");
+    AppLogger.info('SplashScreen', 'Жизненный цикл', 'dispose');
     super.dispose();
   }
 
@@ -83,10 +102,26 @@ class _SplashScreenState extends State<SplashScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.sports_esports, size: 100, color: AppColors.white),
+              const Icon(
+                Icons.sports_esports,
+                size: 100,
+                color: AppColors.white,
+              ),
               const SizedBox(height: 16),
-              Text('GAMETIME', style: AppTextStyles.title1ExtraBold.copyWith(color: AppColors.white, letterSpacing: 4)),
-              Text('CONNECT WITH YOUR REALITY', style: AppTextStyles.caption2Regular.copyWith(color: AppColors.white.withValues(alpha: 0.8), letterSpacing: 2)),
+              Text(
+                'GAMETIME',
+                style: AppTextStyles.title1ExtraBold.copyWith(
+                  color: AppColors.white,
+                  letterSpacing: 4,
+                ),
+              ),
+              Text(
+                'CONNECT WITH YOUR REALITY',
+                style: AppTextStyles.caption2Regular.copyWith(
+                  color: AppColors.white.withValues(alpha: 0.8),
+                  letterSpacing: 2,
+                ),
+              ),
             ],
           ),
         ),

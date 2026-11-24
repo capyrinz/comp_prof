@@ -1,32 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
-import 'package:network_layer/network_layer.dart'; // Импорт логгера
+import 'package:network_layer/network_layer.dart';
+
+import '../navigation/app_routes.dart';
 import 'game_image_screen.dart';
 import 'game_circle_screen.dart';
 
 /// Экран с подробной информацией о выбранном бое.
-/// 
+///
 /// Дата создания: 15-11-2026
-/// Автор создания: [Твой номер]
+/// Автор создания: 7
 class CombatInformationScreen extends StatefulWidget {
-  final String category; 
+  final String category;
+  final String gameId;
 
-  const CombatInformationScreen({super.key, this.category = 'Image'});
+  const CombatInformationScreen({
+    super.key,
+    this.category = 'Image',
+    this.gameId = 'combat-image-1',
+  });
 
   @override
-  State<CombatInformationScreen> createState() => _CombatInformationScreenState();
+  State<CombatInformationScreen> createState() =>
+      _CombatInformationScreenState();
 }
 
 class _CombatInformationScreenState extends State<CombatInformationScreen> {
   @override
   void initState() {
     super.initState();
-    AppLogger.info('CombatInformationScreen', 'Жизненный цикл', 'Экран Combat Information открыт (категория: ${widget.category})');
+    AppLogger.info(
+      'CombatInformationScreen',
+      'Жизненный цикл',
+      'Экран Combat Information открыт (категория: ${widget.category})',
+    );
   }
 
   @override
   void dispose() {
-    AppLogger.info('CombatInformationScreen', 'Жизненный цикл', 'Экран Combat Information закрыт (dispose)');
+    AppLogger.info(
+      'CombatInformationScreen',
+      'Жизненный цикл',
+      'Экран Combat Information закрыт (dispose)',
+    );
     super.dispose();
   }
 
@@ -38,7 +54,13 @@ class _CombatInformationScreenState extends State<CombatInformationScreen> {
         backgroundColor: AppColors.white,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        title: Text('Combat\nInformation', style: AppTextStyles.title3Semibold.copyWith(color: AppColors.primary, height: 1.1)),
+        title: Text(
+          'Combat\nInformation',
+          style: AppTextStyles.title3Semibold.copyWith(
+            color: AppColors.primary,
+            height: 1.1,
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
@@ -56,8 +78,16 @@ class _CombatInformationScreenState extends State<CombatInformationScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('NFTs (Evolve 2)', style: AppTextStyles.captionSemibold),
-                      Text('\$4000', style: AppTextStyles.captionSemibold.copyWith(color: AppColors.primary)),
+                      Text(
+                        'NFTs (Evolve 2)',
+                        style: AppTextStyles.captionSemibold,
+                      ),
+                      Text(
+                        '\$4000',
+                        style: AppTextStyles.captionSemibold.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -65,7 +95,12 @@ class _CombatInformationScreenState extends State<CombatInformationScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       _buildPlayerAvatar('Guy Hawkins', true),
-                      Text('VS', style: AppTextStyles.title2ExtraBold.copyWith(color: AppColors.primary)),
+                      Text(
+                        'VS',
+                        style: AppTextStyles.title2ExtraBold.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      ),
                       _buildPlayerAvatar('Travis Black', false),
                     ],
                   ),
@@ -75,20 +110,35 @@ class _CombatInformationScreenState extends State<CombatInformationScreen> {
             const SizedBox(height: 24),
             Text(
               'Hi players, here is the quest. I need 6 valid gamers to join me on this quest playing NFTs (Evolve 2) you will be rewarded according to the positions. lets do this. Ready for the challenge? lets really',
-              style: AppTextStyles.captionRegular.copyWith(color: AppColors.description),
+              style: AppTextStyles.captionRegular.copyWith(
+                color: AppColors.description,
+              ),
             ),
             const SizedBox(height: 24),
-            Text('Category', style: AppTextStyles.captionSemibold.copyWith(color: AppColors.primary)),
+            Text(
+              'Category',
+              style: AppTextStyles.captionSemibold.copyWith(
+                color: AppColors.primary,
+              ),
+            ),
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(color: AppColors.inputBg, borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(
+                color: AppColors.inputBg,
+                borderRadius: BorderRadius.circular(20),
+              ),
               child: Text(widget.category, style: AppTextStyles.captionRegular),
             ),
             const SizedBox(height: 24),
             Row(
               children: [
-                Text('Winning\nPrice', style: AppTextStyles.captionSemibold.copyWith(color: AppColors.primary)),
+                Text(
+                  'Winning\nPrice',
+                  style: AppTextStyles.captionSemibold.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
                 const SizedBox(width: 24),
                 Text('\$2000', style: AppTextStyles.textMedium),
                 const SizedBox(width: 24),
@@ -109,9 +159,18 @@ class _CombatInformationScreenState extends State<CombatInformationScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.timer, size: 16, color: AppColors.primary),
+                      const Icon(
+                        Icons.timer,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
                       const SizedBox(width: 8),
-                      Text('TIME INTERVAL', style: AppTextStyles.captionSemibold.copyWith(color: AppColors.primary)),
+                      Text(
+                        'TIME INTERVAL',
+                        style: AppTextStyles.captionSemibold.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -125,12 +184,28 @@ class _CombatInformationScreenState extends State<CombatInformationScreen> {
             AppButton(
               text: 'Join Combat!',
               onPressed: () {
-                AppLogger.info('CombatInformationScreen', 'Пользовательский ввод', 'Нажата кнопка "Join Combat!"');
-                
+                AppLogger.info(
+                  'CombatInformationScreen',
+                  'Пользовательский ввод',
+                  'Нажата кнопка "Join Combat!"',
+                );
+
                 if (widget.category == 'Circle') {
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const GameCircleScreen()));
+                  Navigator.push(
+                    context,
+                    AppRoutes.route(
+                      AppRoutes.gameCircle,
+                      GameCircleScreen(gameId: widget.gameId),
+                    ),
+                  );
                 } else {
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const GameImageScreen()));
+                  Navigator.push(
+                    context,
+                    AppRoutes.route(
+                      AppRoutes.gameImage,
+                      GameImageScreen(gameId: widget.gameId),
+                    ),
+                  );
                 }
               },
             ),
@@ -158,7 +233,12 @@ class _CombatInformationScreenState extends State<CombatInformationScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: AppTextStyles.caption2Regular.copyWith(color: AppColors.primary)),
+        Text(
+          label,
+          style: AppTextStyles.caption2Regular.copyWith(
+            color: AppColors.primary,
+          ),
+        ),
         Text(date, style: AppTextStyles.caption2Regular),
         Text(time, style: AppTextStyles.caption2Regular),
       ],

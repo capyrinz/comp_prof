@@ -1,61 +1,80 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 import 'package:network_layer/network_layer.dart';
+
+import '../di/dependency_scope.dart';
+import '../navigation/app_routes.dart';
+import '../widgets/game_timer.dart';
 import 'game_end_screen.dart';
 
 /// Экран игры Circle (Собери круги от большего к меньшему).
-/// 
+///
 /// Дата создания: 15-11-2026
-/// Автор создания: [Твой номер]
+/// Автор создания: 7
 class GameCircleScreen extends StatefulWidget {
-  const GameCircleScreen({super.key});
+  const GameCircleScreen({super.key, this.gameId = 'combat-circle-1'});
+
+  final String gameId;
 
   @override
   State<GameCircleScreen> createState() => _GameCircleScreenState();
 }
 
-// Добавляем WidgetsBindingObserver для отслеживания жизненного цикла приложения
-class _GameCircleScreenState extends State<GameCircleScreen> with WidgetsBindingObserver {
-  int _seconds = 0;
+class _GameCircleScreenState extends State<GameCircleScreen>
+    with WidgetsBindingObserver {
+  final ValueNotifier<int> _seconds = ValueNotifier<int>(0);
   Timer? _timer;
   bool _isPlaying = false;
 
   final List<Map<String, dynamic>> _circles = [
     {'size': 120.0, 'align': const Alignment(-0.5, -0.6), 'number': 1},
-    {'size': 90.0,  'align': const Alignment(0.6, -0.3),  'number': 2},
-    {'size': 70.0,  'align': const Alignment(-0.4, 0.4),  'number': 3},
-    {'size': 50.0,  'align': const Alignment(0.7, 0.6),   'number': 4},
-    {'size': 30.0,  'align': const Alignment(0.0, 0.0),   'number': 5}, 
+    {'size': 90.0, 'align': const Alignment(0.6, -0.3), 'number': 2},
+    {'size': 70.0, 'align': const Alignment(-0.4, 0.4), 'number': 3},
+    {'size': 50.0, 'align': const Alignment(0.7, 0.6), 'number': 4},
+    {'size': 30.0, 'align': const Alignment(0.0, 0.0), 'number': 5},
   ];
-  
+
   List<int> _remainingNumbers = [];
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this); // Регистрируем наблюдателя
-    AppLogger.info('GameCircleScreen', 'Жизненный цикл', 'Игра Circle запущена (initState)');
+    WidgetsBinding.instance.addObserver(this);
+    AppLogger.info(
+      'GameCircleScreen',
+      'Жизненный цикл',
+      'Игра Circle запущена (initState)',
+    );
     _startGame();
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this); // Удаляем наблюдателя
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
-    AppLogger.info('GameCircleScreen', 'Жизненный цикл', 'Игра Circle закрыта (dispose)');
+    _seconds.dispose();
+    AppLogger.info(
+      'GameCircleScreen',
+      'Жизненный цикл',
+      'Игра Circle закрыта (dispose)',
+    );
     super.dispose();
   }
 
-  // НОВЫЙ МЕТОД: Отслеживаем сворачивание приложения (Модуль Г)
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused && _isPlaying) {
       // Игрок свернул приложение во время игры - засчитываем поражение
-      AppLogger.error('GameCircleScreen', 'Проигрыш', 'Игрок свернул приложение во время игры');
+      AppLogger.error(
+        'GameCircleScreen',
+        'Проигрыш',
+        'Игрок свернул приложение во время игры',
+      );
       _timer?.cancel();
       _isPlaying = false;
-      
+
       if (mounted) {
         showDialog(
           context: context,
@@ -70,7 +89,7 @@ class _GameCircleScreenState extends State<GameCircleScreen> with WidgetsBinding
                   Navigator.pop(context); // Выходим из игры назад
                 },
                 child: const Text('Выйти'),
-              )
+              ),
             ],
           ),
         );
@@ -87,29 +106,31 @@ class _GameCircleScreenState extends State<GameCircleScreen> with WidgetsBinding
 
   void _startTimer() {
     _timer?.cancel();
-    _seconds = 0;
+    _seconds.value = 0;
     _isPlaying = true;
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted) {
-        setState(() { _seconds++; });
-      }
+      if (mounted) _seconds.value++;
     });
   }
 
-  String get _formattedTime {
-    int minutes = _seconds ~/ 60;
-    int seconds = _seconds % 60;
-    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
-  }
-
-  void _onCircleTap(int number) {
+  Future<void> _onCircleTap(int number) async {
     if (!_isPlaying) return;
 
     int expectedNumber = _remainingNumbers.reduce((a, b) => a < b ? a : b);
 
     if (number == expectedNumber) {
-      AppLogger.debug('GameCircleScreen', 'Движение', 'Собран правильный круг №$number');
-      
+      AppLogger.debug(
+        'GameCircleScreen',
+        'Движение',
+        'Собран правильный круг №$number',
+      );
+      unawaited(
+        DependencyScope.of(context).analytics.reportEvent(
+          'circle_puzzle_move',
+          <String, Object>{'game_id': widget.gameId, 'number': number},
+        ),
+      );
+
       setState(() {
         _remainingNumbers.remove(number);
       });
@@ -117,24 +138,41 @@ class _GameCircleScreenState extends State<GameCircleScreen> with WidgetsBinding
       if (_remainingNumbers.isEmpty) {
         _timer?.cancel();
         _isPlaying = false;
-        
-        AppLogger.info('GameCircleScreen', 'Победа', 'Все круги собраны! Время: $_formattedTime');
 
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const GameEndScreen()),
+        AppLogger.info(
+          'GameCircleScreen',
+          'Победа',
+          'Все круги собраны! Время: ${GameTimer.format(_seconds.value)}',
+        );
+        unawaited(
+          DependencyScope.of(context).analytics
+              .reportEvent('circle_puzzle_submit', <String, Object>{
+                'game_id': widget.gameId,
+                'status': 'win',
+                'duration_seconds': _seconds.value,
+              }),
+        );
+
+        await Navigator.of(context).pushReplacement(
+          AppRoutes.route(AppRoutes.gameEnd, const GameEndScreen()),
         );
       }
     } else {
       setState(() {
-        _seconds += 3;
+        _seconds.value += 3;
       });
-      
-      AppLogger.error('GameCircleScreen', 'Ошибка', 'Игрок нажал не на тот круг (нужен $expectedNumber, нажат $number)');
+
+      AppLogger.error(
+        'GameCircleScreen',
+        'Ошибка',
+        'Игрок нажал не на тот круг (нужен $expectedNumber, нажат $number)',
+      );
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Неверно! Нужен следующий по размеру круг. +3 сек штрафа'),
+          content: Text(
+            'Неверно! Нужен следующий по размеру круг. +3 сек штрафа',
+          ),
           duration: Duration(milliseconds: 800),
           backgroundColor: AppColors.error,
         ),
@@ -150,7 +188,12 @@ class _GameCircleScreenState extends State<GameCircleScreen> with WidgetsBinding
         backgroundColor: AppColors.white,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        title: Text('Game Circle', style: AppTextStyles.title3Semibold.copyWith(color: AppColors.primary)),
+        title: Text(
+          'Game Circle',
+          style: AppTextStyles.title3Semibold.copyWith(
+            color: AppColors.primary,
+          ),
+        ),
         centerTitle: true,
       ),
       body: Column(
@@ -159,13 +202,22 @@ class _GameCircleScreenState extends State<GameCircleScreen> with WidgetsBinding
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
             child: Column(
               children: [
-                AppTimer(time: _formattedTime),
+                GameTimer(seconds: _seconds),
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Category: Circle', style: AppTextStyles.captionRegular),
-                    Text('Tap from 1 to 5', style: AppTextStyles.captionRegular.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                    Text(
+                      'Category: Circle',
+                      style: AppTextStyles.captionRegular,
+                    ),
+                    Text(
+                      'Tap from 1 to 5',
+                      style: AppTextStyles.captionRegular.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -202,14 +254,17 @@ class _GameCircleScreenState extends State<GameCircleScreen> with WidgetsBinding
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: AppColors.primary,
-                            border: Border.all(color: AppColors.white, width: 3),
+                            border: Border.all(
+                              color: AppColors.white,
+                              width: 3,
+                            ),
                             boxShadow: [
                               BoxShadow(
                                 color: AppColors.primary.withValues(alpha: 0.3),
                                 blurRadius: 8,
                                 spreadRadius: 2,
-                              )
-                            ]
+                              ),
+                            ],
                           ),
                           child: Center(
                             child: Text(
@@ -234,7 +289,11 @@ class _GameCircleScreenState extends State<GameCircleScreen> with WidgetsBinding
             child: AppButton(
               text: 'Surrender',
               onPressed: () {
-                AppLogger.info('GameCircleScreen', 'Пользовательский ввод', 'Игрок сдался (Surrender)');
+                AppLogger.info(
+                  'GameCircleScreen',
+                  'Пользовательский ввод',
+                  'Игрок сдался (Surrender)',
+                );
                 _timer?.cancel();
                 Navigator.pop(context);
               },

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
+
+import '../navigation/app_routes.dart';
 import 'landing_screen.dart';
 
 class JoinSuccessScreen extends StatelessWidget {
@@ -19,7 +21,11 @@ class JoinSuccessScreen extends StatelessWidget {
                 child: IconButton(
                   icon: const Icon(Icons.close, color: AppColors.white),
                   onPressed: () {
-                    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => const LandingScreen()), (route) => false);
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      AppRoutes.route(AppRoutes.landing, const LandingScreen()),
+                      (route) => false,
+                    );
                   },
                 ),
               ),
@@ -27,20 +33,32 @@ class JoinSuccessScreen extends StatelessWidget {
               Container(
                 height: 100,
                 width: 100,
-                decoration: const BoxDecoration(color: AppColors.white, shape: BoxShape.circle),
-                child: const Icon(Icons.check, size: 60, color: AppColors.primary),
+                decoration: const BoxDecoration(
+                  color: AppColors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.check,
+                  size: 60,
+                  color: AppColors.primary,
+                ),
               ),
               const SizedBox(height: 32),
               Text(
                 'Successfully\nJoin Combat',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.title2Semibold.copyWith(color: AppColors.white, height: 1.2),
+                style: AppTextStyles.title2Semibold.copyWith(
+                  color: AppColors.white,
+                  height: 1.2,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
                 'Wanna know more\ninformation bout this\ncompetition?',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.captionRegular.copyWith(color: AppColors.white.withValues(alpha: 0.8)),
+                style: AppTextStyles.captionRegular.copyWith(
+                  color: AppColors.white.withValues(alpha: 0.8),
+                ),
               ),
               const SizedBox(height: 40),
               SizedBox(
@@ -48,7 +66,11 @@ class JoinSuccessScreen extends StatelessWidget {
                 child: AppButton(
                   text: 'Discover combats',
                   onPressed: () {
-                    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => const LandingScreen()), (route) => false);
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      AppRoutes.route(AppRoutes.landing, const LandingScreen()),
+                      (route) => false,
+                    );
                   },
                 ),
               ),
