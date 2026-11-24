@@ -20,16 +20,16 @@
 
 | Готово к разработке | В работе (макс. 2) | Готово к тестированию (указать commit) | Завершена (эксперты) |
 |---|---|---|---|
-| Спринт 6: презентация, RuStore, скриншоты | Спринт 6:presentation и метрика — commit: `по факту` | — | — |
-| Спринт 5: Game Circle, авто-завершение, сохранение результата | — | Спринт 5: `lib/presentation/screens/game_circle_screen.dart`, `game_end_screen.dart` — commit: `по факту` | — |
-| Спринт 4: Discover Combats, Combat Information, Player Information, Statistics, Game Image, уведомления | — | Спринт 4: экраны и `local_notification_service.dart` — commit: `по факту` | Спринт 4 после проверки экспертом |
-| Спринт 3: Splash, онбординг, авторизация, Landing, Schedule Game, политика/соглашение, сессия, камера/галерея | — | Спринт 3: `main.dart`, DI, data/domain, экраны входа и создания игры — commit: `по факту` | Спринт 3 после проверки экспертом |
-| Спринт 2: сетевая библиотека и 11 тестов | — | Спринт 2: `network_layer` — commit: `по факту` | Спринт 2 после проверки экспертом |
-| Спринт 1: UIKit и StoryBook | — | Спринт 1: `ui_kit` + `example/` — commit: `по факту` | Спринт 1 после проверки экспертом |
+| Спринт 6: презентация, RuStore, скриншоты | presentation — пользователь | — | — |
+| Спринт 5: Game Circle, авто-завершение, сохранение результата | — | `sprint-3-6` (`8e1e7fe`): `game_circle_screen.dart`, `game_end_screen.dart` | после проверки экспертом |
+| Спринт 4: Discover Combats, Combat Information, Player Information, Statistics, Game Image, уведомления | — | `sprint-3-6` (`8e1e7fe`): экраны и `local_notification_service.dart` | после проверки экспертом |
+| Спринт 3: Splash, онбординг, авторизация, Landing, Schedule Game, сессия, камера/галерея | — | `sprint-3-6` (`8e1e7fe`): `main.dart`, DI, data/domain, экраны входа | после проверки экспертом |
+| Спринт 2: сетевая библиотека и 11 тестов | — | `sprint-2` (`4a7b7f4`): `C:\network_layer` | после проверки экспертом |
+| Спринт 1: UIKit и StoryBook | — | `sprint-1` (`e569089`): `C:\ui_kit` + `example/` | после проверки экспертом |
 
 Порядок перемещения карточки: `Готово к разработке` → `В работе` → `Готово к тестированию` с хешем коммита → `Завершена` только экспертом. Одновременно в `В работе` не более двух задач.
 
-Ветки: `sprint-1` … `sprint-6`, после каждого спринта merge/PR в `main`. Коммиты и PR создаются только по явной команде пользователя.
+Локальные ветки: `sprint-1` в `C:\ui_kit`, `sprint-2` в `C:\network_layer`, `sprint-3-6` в `C:\prof2` (текущие изменения связаны между экранами, поэтому спринты 3–6 идут одной веткой). Push, merge и PR пока не созданы.
 
 ## Порядок файлов по спринтам
 
