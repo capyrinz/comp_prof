@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
+
+import '../navigation/app_routes.dart';
 import 'landing_screen.dart';
 
 class SuccessScreen extends StatelessWidget {
@@ -22,22 +24,35 @@ class SuccessScreen extends StatelessWidget {
                   color: AppColors.white,
                   shape: BoxShape.circle,
                   boxShadow: [
-                    BoxShadow(color: AppColors.black.withValues(alpha: 0.1), blurRadius: 20)
-                  ]
+                    BoxShadow(
+                      color: AppColors.black.withValues(alpha: 0.1),
+                      blurRadius: 20,
+                    ),
+                  ],
                 ),
-                child: const Icon(Icons.check, size: 80, color: AppColors.primary),
+                child: const Icon(
+                  Icons.check,
+                  size: 80,
+                  color: AppColors.primary,
+                ),
               ),
               const SizedBox(height: 32),
               Text(
                 'Published\nSuccessful',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.title2Semibold.copyWith(color: AppColors.white, height: 1.2, fontSize: 32),
+                style: AppTextStyles.title2Semibold.copyWith(
+                  color: AppColors.white,
+                  height: 1.2,
+                  fontSize: 32,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
                 'Wanna change/edit your\nscheduled game before it begins?',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.captionRegular.copyWith(color: AppColors.white.withValues(alpha: 0.8)),
+                style: AppTextStyles.captionRegular.copyWith(
+                  color: AppColors.white.withValues(alpha: 0.8),
+                ),
               ),
               const SizedBox(height: 40),
               SizedBox(
@@ -47,7 +62,7 @@ class SuccessScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(builder: (context) => const LandingScreen()),
+                      AppRoutes.route(AppRoutes.landing, const LandingScreen()),
                       (Route<dynamic> route) => false,
                     );
                   },

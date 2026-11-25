@@ -1,72 +1,98 @@
+import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:network_layer/network_layer.dart';
 import 'package:ui_kit/ui_kit.dart';
-import 'package:network_layer/network_layer.dart'; // Импорт логгера
 
-/// Экран с информацией об игроке (Player Information).
-/// 
+import '../../domain/entities/image_limits.dart';
+import '../di/dependency_scope.dart';
+
+/// Экран профиля игрока с безопасным выбором и сохранением аватара.
+///
+/// Назначение: ограничить размер фото перед декодированием, сохранить его
+/// в локальный файл и восстановить путь из сессии после перезапуска.
+/// Отказ в разрешении камеры/галереи обрабатывается без падения приложения.
+///
 /// Дата создания: 15-11-2026
-/// Автор создания: [Твой номер]
+/// Автор создания: 7
 class PlayerInformationScreen extends StatefulWidget {
-  final bool isCurrentUser; 
-
   const PlayerInformationScreen({super.key, this.isCurrentUser = false});
 
+  final bool isCurrentUser;
+
   @override
-  State<PlayerInformationScreen> createState() => _PlayerInformationScreenState();
+  State<PlayerInformationScreen> createState() =>
+      _PlayerInformationScreenState();
 }
 
 class _PlayerInformationScreenState extends State<PlayerInformationScreen> {
-  File? _imageFile;
   final ImagePicker _picker = ImagePicker();
+
+  File? _imageFile;
+  bool _isProcessing = false;
 
   @override
   void initState() {
     super.initState();
-    AppLogger.info('PlayerInformationScreen', 'Жизненный цикл', 'Экран профиля открыт (initState)');
+    AppLogger.info('PlayerInformationScreen', 'Жизненный цикл', 'initState');
+    if (widget.isCurrentUser) _restoreAvatar();
   }
 
-  @override
-  void dispose() {
-    AppLogger.info('PlayerInformationScreen', 'Жизненный цикл', 'Экран профиля закрыт (dispose)');
-    super.dispose();
+  Future<void> _restoreAvatar() async {
+    try {
+      final String? path = await DependencyScope.of(context).sessionRepository
+          .getAvatarPath();
+      if (path == null || path.isEmpty) return;
+      final File file = File(path);
+      if (!await file.exists()) return;
+      if (mounted) setState(() => _imageFile = file);
+      AppLogger.debug(
+        'PlayerInformationScreen',
+        'Кэш аватара',
+        'Аватар восстановлен: $path',
+      );
+    } catch (error) {
+      AppLogger.error('PlayerInformationScreen', 'Кэш аватара', '$error');
+    }
   }
 
   void _showImageSourceDialog() {
-    AppLogger.debug('PlayerInformationScreen', 'Пользовательский ввод', 'Открыто меню смены аватара');
-    showModalBottomSheet(
+    AppLogger.debug(
+      'PlayerInformationScreen',
+      'Пользовательский ввод',
+      'Открыто меню смены аватара',
+    );
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (BuildContext context) {
         return SafeArea(
           child: Wrap(
-            children: [
+            children: <Widget>[
               ListTile(
-                leading: const Icon(Icons.photo_library, color: AppColors.primary),
+                leading: const Icon(
+                  Icons.photo_library,
+                  color: AppColors.primary,
+                ),
                 title: const Text('Выбрать из галереи'),
-                onTap: () async {
-                  AppLogger.info('PlayerInformationScreen', 'Пользовательский ввод', 'Выбрана галерея для смены фото');
+                onTap: () {
                   Navigator.pop(context);
-                  final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
-                  if (pickedFile != null) {
-                    AppLogger.debug('PlayerInformationScreen', 'Фото', 'Фото из галереи успешно загружено');
-                    setState(() { _imageFile = File(pickedFile.path); });
-                  }
+                  unawaited(_pickAndSave(ImageSource.gallery));
                 },
               ),
               ListTile(
                 leading: const Icon(Icons.camera_alt, color: AppColors.primary),
                 title: const Text('Сделать фото'),
-                onTap: () async {
-                  AppLogger.info('PlayerInformationScreen', 'Пользовательский ввод', 'Выбрана камера для смены фото');
+                onTap: () {
                   Navigator.pop(context);
-                  final XFile? pickedFile = await _picker.pickImage(source: ImageSource.camera);
-                  if (pickedFile != null) {
-                    AppLogger.debug('PlayerInformationScreen', 'Фото', 'Фото с камеры успешно получено');
-                    setState(() { _imageFile = File(pickedFile.path); });
-                  }
+                  unawaited(_pickAndSave(ImageSource.camera));
                 },
               ),
             ],
@@ -74,6 +100,116 @@ class _PlayerInformationScreenState extends State<PlayerInformationScreen> {
         );
       },
     );
+  }
+
+  Future<void> _pickAndSave(ImageSource source) async {
+    if (_isProcessing) return;
+    final AppDependencies dependencies = DependencyScope.of(context);
+    setState(() => _isProcessing = true);
+    try {
+      final XFile? picked = await _picker.pickImage(
+        source: source,
+        maxWidth: ImageLimits.avatarMaxSize.toDouble(),
+        maxHeight: ImageLimits.avatarMaxSize.toDouble(),
+        imageQuality: ImageLimits.avatarJpegQuality,
+      );
+      if (picked == null) {
+        AppLogger.debug(
+          'PlayerInformationScreen',
+          'Пользовательский ввод',
+          'Выбор отменён',
+        );
+        return;
+      }
+
+      final File saved = await _saveBoundedAvatar(File(picked.path));
+      await dependencies.sessionRepository.saveAvatarPath(saved.path);
+      if (!mounted) return;
+      setState(() => _imageFile = saved);
+      unawaited(
+        dependencies.analytics.reportEvent('avatar_updated', <String, Object>{
+          'source': source.name,
+        }),
+      );
+      AppLogger.info(
+        'PlayerInformationScreen',
+        'Фото',
+        'Аватар сохранён: ${saved.path}',
+      );
+    } on PlatformException catch (error, stackTrace) {
+      AppLogger.error(
+        'PlayerInformationScreen',
+        'Разрешения',
+        '$error — $stackTrace',
+      );
+      if (mounted) _showMessage(_permissionMessage(error.code));
+    } catch (error, stackTrace) {
+      AppLogger.error(
+        'PlayerInformationScreen',
+        'Фото',
+        '$error — $stackTrace',
+      );
+      if (mounted) _showMessage('Не удалось обработать фото');
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
+  /// Принудительно ограничивает размер уже выбранного файла и копирует
+  /// его в постоянную директорию приложения, а не во временный кэш picker-а.
+  Future<File> _saveBoundedAvatar(File source) async {
+    final Uint8List bytes = await source.readAsBytes();
+    final img.Image? decoded = img.decodeImage(bytes);
+    if (decoded == null) {
+      throw const FormatException('Не удалось декодировать изображение');
+    }
+
+    final int longestSide = decoded.width > decoded.height
+        ? decoded.width
+        : decoded.height;
+    final double scale = ImageLimits.avatarMaxSize / longestSide;
+    final img.Image resized = scale < 1
+        ? img.copyResize(
+            decoded,
+            width: (decoded.width * scale).round(),
+            height: (decoded.height * scale).round(),
+            interpolation: img.Interpolation.average,
+          )
+        : decoded;
+
+    final Directory directory = Directory(
+      '${Directory.current.path}${Platform.pathSeparator}avatars',
+    );
+    await directory.create(recursive: true);
+    final File destination = File(
+      '${directory.path}${Platform.pathSeparator}avatar.jpg',
+    );
+    await destination.writeAsBytes(
+      Uint8List.fromList(
+        img.encodeJpg(resized, quality: ImageLimits.avatarJpegQuality),
+      ),
+      flush: true,
+    );
+    return destination;
+  }
+
+  String _permissionMessage(String code) {
+    if (code.contains('camera')) {
+      return 'Разрешите доступ к камере в настройках приложения';
+    }
+    return 'Разрешите доступ к галерее в настройках приложения';
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: AppColors.error),
+    );
+  }
+
+  @override
+  void dispose() {
+    AppLogger.info('PlayerInformationScreen', 'Жизненный цикл', 'dispose');
+    super.dispose();
   }
 
   @override
@@ -84,48 +220,86 @@ class _PlayerInformationScreenState extends State<PlayerInformationScreen> {
         backgroundColor: AppColors.white,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        title: Text('Player\nInformation', style: AppTextStyles.title3Semibold.copyWith(color: AppColors.primary, height: 1.1)),
+        title: Text(
+          'Player\nInformation',
+          style: AppTextStyles.title3Semibold.copyWith(
+            color: AppColors.primary,
+            height: 1.1,
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(border: Border.all(color: AppColors.primary), borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.primary),
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Column(
-                children: [
+                children: <Widget>[
                   GestureDetector(
                     onTap: widget.isCurrentUser ? _showImageSourceDialog : null,
                     child: Stack(
-                      children: [
+                      children: <Widget>[
                         CircleAvatar(
                           radius: 40,
                           backgroundColor: AppColors.black,
-                          backgroundImage: _imageFile != null ? FileImage(_imageFile!) : null,
-                          child: _imageFile == null ? const Icon(Icons.person, size: 40, color: AppColors.white) : null,
+                          backgroundImage: _imageFile != null
+                              ? FileImage(_imageFile!)
+                              : null,
+                          child: _imageFile == null
+                              ? const Icon(
+                                  Icons.person,
+                                  size: 40,
+                                  color: AppColors.white,
+                                )
+                              : null,
                         ),
                         if (widget.isCurrentUser)
-                          Positioned(
-                            bottom: 0, right: 0,
-                            child: Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                              child: const Icon(Icons.camera_alt, size: 16, color: AppColors.white),
+                          const Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: CircleAvatar(
+                              radius: 14,
+                              backgroundColor: AppColors.primary,
+                              child: Icon(
+                                Icons.camera_alt,
+                                size: 14,
+                                color: AppColors.white,
+                              ),
+                            ),
+                          ),
+                        if (_isProcessing)
+                          const Positioned.fill(
+                            child: Center(
+                              child: SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  color: AppColors.white,
+                                  strokeWidth: 3,
+                                ),
+                              ),
                             ),
                           ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(widget.isCurrentUser ? 'Stone Stellar' : 'Scott Brown', style: AppTextStyles.title3Semibold),
+                  Text(
+                    widget.isCurrentUser ? 'Stone Stellar' : 'Scott Brown',
+                    style: AppTextStyles.title3Semibold,
+                  ),
                   const SizedBox(height: 4),
                   Text('LvL 03', style: AppTextStyles.caption2Regular),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
+                    children: <Widget>[
                       _buildStat('Earned', '\$500'),
                       _buildStat('Played', '\$500'),
                     ],
@@ -133,16 +307,20 @@ class _PlayerInformationScreenState extends State<PlayerInformationScreen> {
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
+                    children: <Widget>[
                       const Icon(Icons.military_tech, color: Colors.amber),
                       const SizedBox(width: 8),
-                      Text('Gold Player', style: AppTextStyles.captionSemibold.copyWith(color: Colors.amber)),
+                      Text(
+                        'Gold Player',
+                        style: AppTextStyles.captionSemibold.copyWith(
+                          color: Colors.amber,
+                        ),
+                      ),
                     ],
                   ),
                 ],
               ),
             ),
-            // ... (Остальной код со списком боев остается без изменений, он у тебя уже есть) ...
           ],
         ),
       ),
@@ -151,9 +329,12 @@ class _PlayerInformationScreenState extends State<PlayerInformationScreen> {
 
   Widget _buildStat(String label, String value) {
     return Column(
-      children: [
+      children: <Widget>[
         Text(label, style: AppTextStyles.caption2Regular),
-        Text(value, style: AppTextStyles.textMedium.copyWith(color: AppColors.primary)),
+        Text(
+          value,
+          style: AppTextStyles.textMedium.copyWith(color: AppColors.primary),
+        ),
       ],
     );
   }
