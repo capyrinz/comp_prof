@@ -6,18 +6,31 @@
 
 ```bash
 flutter pub get
-flutter run --dart-define=API_BASE_URL=<адрес> --dart-define=APPMETRICA_API_KEY=<ключ>
+flutter run --dart-define=API_BASE_URL=<адрес> --dart-define=NOTIFICATION_TIMEZONE=Europe/Moscow
 ```
 
-`APPMETRICA_API_KEY` необязателен: без него используется `NoopAnalyticsService`.
+Без `API_BASE_URL` включается тестовый вход: `demo@gametime.app` / `123456`.
+
+Яндекс Метрика не используется; события аналитики пишутся только в лог через
+`NoopAnalyticsService` и не создают сетевых запросов.
+
+## Ассеты и типографика
+
+- Иллюстрации экранов лежат в `assets/images/` и подключаются через `AppImage`
+  с ограничением `cacheWidth`.
+- Аватары используют `assets/images/avatarDefault.png`; розовая обводка
+  показывается только у Scott Brown.
+- Текст приложения набран шрифтом Poppins из `../ui_kit` (веса 400–800).
 
 ## Проверки
 
 ```bash
-dart format lib test
+dart format lib
 flutter analyze
 flutter test
 flutter build apk --release
+cd C:\network_layer && flutter test
+cd C:\ui_kit && flutter test
 ```
 
 APK: `build/app/outputs/flutter-apk/app-release.apk`.

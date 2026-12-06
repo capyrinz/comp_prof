@@ -288,14 +288,20 @@ class _GameCircleScreenState extends State<GameCircleScreen>
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
             child: AppButton(
               text: 'Surrender',
-              onPressed: () {
+              onPressed: () async {
                 AppLogger.info(
                   'GameCircleScreen',
                   'Пользовательский ввод',
                   'Игрок сдался (Surrender)',
                 );
                 _timer?.cancel();
-                Navigator.pop(context);
+                if (!mounted) return;
+                await Navigator.of(context).pushReplacement(
+                  AppRoutes.route(
+                    AppRoutes.gameEnd,
+                    const GameEndScreen(status: 'surrender'),
+                  ),
+                );
               },
             ),
           ),

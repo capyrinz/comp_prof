@@ -42,6 +42,14 @@ class LocalGameNotificationService implements GameNotificationService {
           >();
       final bool? notificationsEnabled = await android
           ?.areNotificationsEnabled();
+      if (notificationsEnabled == false) {
+        final bool? granted = await android?.requestNotificationsPermission();
+        AppLogger.debug(
+          'NotificationService',
+          'Разрешения',
+          'Пользователь ответил на запрос уведомлений: $granted',
+        );
+      }
       AppLogger.debug(
         'NotificationService',
         'Разрешения',

@@ -2,10 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../navigation/app_routes.dart';
-import 'landing_screen.dart';
+import 'main_shell.dart';
 
+/// Экран завершения игры с результатом победы или поражения.
+///
+/// Дата создания: 15-11-2026
+/// Автор создания: 7
 class GameEndScreen extends StatelessWidget {
-  const GameEndScreen({super.key});
+  const GameEndScreen({super.key, this.status = 'win'});
+
+  final String status;
 
   @override
   Widget build(BuildContext context) {
@@ -59,15 +65,15 @@ class GameEndScreen extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: AppColors.white, width: 4),
                     ),
-                    child: const Icon(
-                      Icons.check,
+                    child: Icon(
+                      status == 'win' ? Icons.check : Icons.close,
                       size: 60,
                       color: AppColors.white,
                     ),
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'You Winner',
+                    status == 'win' ? 'You Winner' : 'You Lose',
                     style: AppTextStyles.title2Semibold.copyWith(
                       color: AppColors.white,
                     ),
@@ -80,10 +86,7 @@ class GameEndScreen extends StatelessWidget {
                       onPressed: () {
                         Navigator.pushAndRemoveUntil(
                           context,
-                          AppRoutes.route(
-                            AppRoutes.landing,
-                            const LandingScreen(),
-                          ),
+                          AppRoutes.route(AppRoutes.landing, const MainShell()),
                           (route) => false,
                         );
                       },
@@ -102,7 +105,7 @@ class GameEndScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.pushAndRemoveUntil(
                       context,
-                      AppRoutes.route(AppRoutes.landing, const LandingScreen()),
+                      AppRoutes.route(AppRoutes.landing, const MainShell()),
                       (route) => false,
                     );
                   },

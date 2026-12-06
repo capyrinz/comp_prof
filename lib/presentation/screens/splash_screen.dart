@@ -7,10 +7,11 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../domain/repositories/session_repository.dart';
 import '../di/dependency_scope.dart';
 import '../navigation/app_routes.dart';
-import 'landing_screen.dart';
+import '../widgets/app_image.dart';
+import 'main_shell.dart';
 import 'onboarding_screen.dart';
 import 'registration_screen.dart';
-import 'statistics_screen.dart';
+import 'schedule_game_screen.dart';
 
 /// Экран заставки, выбирающий стартовый экран по состоянию сессии.
 ///
@@ -62,12 +63,8 @@ class _SplashScreenState extends State<SplashScreen> {
       final String lastScreen = await session.getLastScreen();
       if (!mounted) return;
 
-      final bool restoreStatistics =
-          lastScreen == AppRoutes.statistics || lastScreen == 'statistics';
-      destination = restoreStatistics
-          ? const StatisticsScreen()
-          : const LandingScreen();
-      routeName = restoreStatistics ? AppRoutes.statistics : AppRoutes.landing;
+      destination = _screenForRoute(lastScreen);
+      routeName = _routeNameFor(lastScreen);
       AppLogger.info('SplashScreen', 'Навигация', 'Восстановление: $routeName');
     } else {
       final bool onboardingCompleted = await session.isOnboardingCompleted();
@@ -86,6 +83,22 @@ class _SplashScreenState extends State<SplashScreen> {
         .pushReplacement(AppRoutes.route(routeName, destination));
   }
 
+  Widget _screenForRoute(String route) => switch (route) {
+    AppRoutes.statistics || 'statistics' => const MainShell(initialIndex: 0),
+    AppRoutes.discoverCombats => const MainShell(initialIndex: 1),
+    AppRoutes.scheduleGame => const ScheduleGameScreen(),
+    AppRoutes.playerInformation => const MainShell(initialIndex: 4),
+    _ => const MainShell(),
+  };
+
+  String _routeNameFor(String route) => switch (route) {
+    AppRoutes.statistics || 'statistics' => AppRoutes.statistics,
+    AppRoutes.discoverCombats => AppRoutes.discoverCombats,
+    AppRoutes.scheduleGame => AppRoutes.scheduleGame,
+    AppRoutes.playerInformation => AppRoutes.playerInformation,
+    _ => AppRoutes.landing,
+  };
+
   @override
   void dispose() {
     AppLogger.info('SplashScreen', 'Жизненный цикл', 'dispose');
@@ -98,28 +111,48 @@ class _SplashScreenState extends State<SplashScreen> {
       body: Container(
         width: double.infinity,
         decoration: const BoxDecoration(gradient: AppColors.primaryGradient),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+        child: SafeArea(
+          top: false,
+          child: Stack(
             children: [
-              const Icon(
-                Icons.sports_esports,
-                size: 100,
-                color: AppColors.white,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'GAMETIME',
-                style: AppTextStyles.title1ExtraBold.copyWith(
-                  color: AppColors.white,
-                  letterSpacing: 4,
+              Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.sports_esports,
+                      size: 100,
+                      color: AppColors.white,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'GAMETIME',
+                      style: AppTextStyles.title1ExtraBold.copyWith(
+                        color: AppColors.white,
+                        letterSpacing: 4,
+                      ),
+                    ),
+                    Text(
+                      'CONNECT WITH YOUR REALITY',
+                      style: AppTextStyles.caption2Regular.copyWith(
+                        color: AppColors.white.withValues(alpha: 0.8),
+                        letterSpacing: 2,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Text(
-                'CONNECT WITH YOUR REALITY',
-                style: AppTextStyles.caption2Regular.copyWith(
-                  color: AppColors.white.withValues(alpha: 0.8),
-                  letterSpacing: 2,
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: AppImage(
+                    'assets/images/Graphics1.png',
+                    fit: BoxFit.fitWidth,
+                    cacheWidth: 1080,
+                  ),
                 ),
               ),
             ],

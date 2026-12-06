@@ -1,27 +1,21 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:network_layer/network_layer.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../domain/entities/game_image_selection.dart';
-import '../../domain/entities/image_limits.dart';
-import '../di/dependency_scope.dart';
 import '../navigation/app_routes.dart';
 import '../widgets/game_timer.dart';
-import '../widgets/puzzle_painter.dart';
 import 'game_end_screen.dart';
 
 /// Экран performance-сценария «Игра Image».
 ///
-/// Назначение: собрать пазл 3x3 из детерминированно выбранного Figma-ассета,
-/// ограничить декодируемую картинку по размеру, отправлять события AppMetrica
-/// на каждое движение и на отправку результата, фиксировать сворачивание
-/// приложения как поражение.
+/// Назначение: показать пазл 3x3 из пронумерованных плиток, зафиксировать
+/// результат и обработать сворачивание приложения как поражение.
 ///
-/// Дата создания: 15-11-2026
+/// Дата создания: 29-11-2026
 /// Автор создания: 7
 class GameImageScreen extends StatefulWidget {
   const GameImageScreen({super.key, this.gameId = 'combat-image-1'});
@@ -38,14 +32,10 @@ class _GameImageScreenState extends State<GameImageScreen>
 
   late final GameImageSelection _selection;
   late final ValueNotifier<int> _seconds;
-  late final ImageStream _imageStream;
-  late final ImageStreamListener _imageListener;
 
   List<int> _pieces = List<int>.from(_solvedPieces);
-  ui.Image? _image;
   Timer? _timer;
   bool _isPlaying = false;
-  bool _imageFailed = false;
 
   @override
   void initState() {
@@ -53,55 +43,15 @@ class _GameImageScreenState extends State<GameImageScreen>
     _selection = GameImageSelection.forGame(widget.gameId);
     _seconds = ValueNotifier<int>(0);
     _pieces = _shufflePieces();
-
     WidgetsBinding.instance.addObserver(this);
-    _loadBoundedImage();
     _startTimer();
-
     AppLogger.info(
       'GameImageScreen',
       'Жизненный цикл',
-      'initState, game=${_selection.gameId}, asset=${_selection.assetPath}',
+      'initState, game=${_selection.gameId}',
     );
   }
 
-  /// Декодирует ассет через ResizeImage: в памяти будет не исходный файл,
-  /// а изображение со стороной не более [ImageLimits.puzzleCacheSize].
-  void _loadBoundedImage() {
-    final ImageProvider provider = ResizeImage(
-      AssetImage(_selection.assetPath),
-      width: ImageLimits.puzzleCacheSize,
-      height: ImageLimits.puzzleCacheSize,
-    );
-    _imageStream = provider.resolve(
-      ImageConfiguration(
-        bundle: DefaultAssetBundle.of(context),
-        devicePixelRatio: 1.0,
-      ),
-    );
-    _imageListener = ImageStreamListener(
-      (ImageInfo info, bool synchronousCall) {
-        if (!mounted) return;
-        setState(() => _image = info.image);
-        AppLogger.debug(
-          'GameImageScreen',
-          'Кэш изображения',
-          'Загружено ${info.image.width}x${info.image.height}',
-        );
-      },
-      onError: (Object exception, StackTrace? stackTrace) {
-        AppLogger.error(
-          'GameImageScreen',
-          'Кэш изображения',
-          '$exception — $stackTrace',
-        );
-        if (mounted) setState(() => _imageFailed = true);
-      },
-    );
-    _imageStream.addListener(_imageListener);
-  }
-
-  /// Перемешивает пазл валидными ходами с детерминированным seed.
   List<int> _shufflePieces() {
     final Random random = Random(_selection.shuffleSeed);
     final List<int> pieces = List<int>.from(_solvedPieces);
@@ -117,8 +67,8 @@ class _GameImageScreenState extends State<GameImageScreen>
       pieces[move] = 0;
     }
     if (_isSolved(pieces)) {
-      final int move = pieces.indexOf(0) - 3 >= 0 ? pieces.indexOf(0) - 3 : 1;
       final int empty = pieces.indexOf(0);
+      final int move = empty - 3 >= 0 ? empty - 3 : 1;
       pieces[empty] = pieces[move];
       pieces[move] = 0;
     }
@@ -141,29 +91,7 @@ class _GameImageScreenState extends State<GameImageScreen>
     return true;
   }
 
-  Future<void> _report(String event, Map<String, Object> attributes) async {
-    await DependencyScope.of(context).analytics.reportEvent(event, attributes);
-  }
-
-  Future<void> _reportMove(int index) {
-    return _report('image_puzzle_move', <String, Object>{
-      'game_id': widget.gameId,
-      'asset': _selection.assetPath,
-      'tile': index,
-      'seconds': _seconds.value,
-    });
-  }
-
-  Future<void> _reportSubmit(String status) {
-    return _report('image_puzzle_submit', <String, Object>{
-      'game_id': widget.gameId,
-      'asset': _selection.assetPath,
-      'status': status,
-      'duration_seconds': _seconds.value,
-    });
-  }
-
-  Future<void> _onTileTap(int index) async {
+  void _onTileTap(int index) {
     if (!_isPlaying) return;
     final int empty = _pieces.indexOf(0);
     final bool isAdjacent =
@@ -173,15 +101,11 @@ class _GameImageScreenState extends State<GameImageScreen>
         index == empty + 3;
     if (!isAdjacent) return;
 
-    unawaited(_reportMove(index));
     setState(() {
       _pieces[empty] = _pieces[index];
       _pieces[index] = 0;
     });
-
-    if (_isSolved(_pieces)) {
-      unawaited(_finish('win'));
-    }
+    if (_isSolved(_pieces)) _finish('win');
   }
 
   Future<void> _finish(String status) async {
@@ -192,10 +116,9 @@ class _GameImageScreenState extends State<GameImageScreen>
       'Результат',
       '$status за ${_seconds.value} сек',
     );
-    await _reportSubmit(status);
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
-      AppRoutes.route(AppRoutes.gameEnd, const GameEndScreen()),
+      AppRoutes.route(AppRoutes.gameEnd, GameEndScreen(status: status)),
     );
   }
 
@@ -205,11 +128,10 @@ class _GameImageScreenState extends State<GameImageScreen>
     AppLogger.error(
       'GameImageScreen',
       'Проигрыш',
-      'Игрок свернул приложение во время боя',
+      'Приложение свернуто во время боя',
     );
     _timer?.cancel();
     _isPlaying = false;
-    unawaited(_reportSubmit('paused'));
     if (!mounted) return;
     showDialog<void>(
       context: context,
@@ -234,7 +156,6 @@ class _GameImageScreenState extends State<GameImageScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
-    _imageStream.removeListener(_imageListener);
     _seconds.dispose();
     AppLogger.info('GameImageScreen', 'Жизненный цикл', 'dispose');
     super.dispose();
@@ -286,66 +207,47 @@ class _GameImageScreenState extends State<GameImageScreen>
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: _buildBoard(),
+                      child: GridView.count(
+                        crossAxisCount: 3,
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: List<int>.generate(
+                          9,
+                          (int index) => index,
+                        ).map(_buildTile).toList(growable: false),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 24),
-            AppButton(
-              text: 'Surrender',
-              onPressed: () async {
-                AppLogger.info(
-                  'GameImageScreen',
-                  'Пользовательский ввод',
-                  'Игрок сдался',
-                );
-                await _finish('surrender');
-              },
-            ),
+            AppButton(text: 'Surrender', onPressed: () => _finish('surrender')),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBoard() {
-    final ui.Image? image = _image;
-    if (image == null) {
-      return Center(
-        child: _imageFailed
-            ? Icon(
-                Icons.image_not_supported,
-                size: 64,
-                color: AppColors.primary,
-              )
-            : const CircularProgressIndicator(color: AppColors.primary),
-      );
-    }
-
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final double tile = constraints.maxWidth / 3;
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (TapDownDetails details) {
-            final int column = (details.localPosition.dx / tile).floor().clamp(
-              0,
-              2,
-            );
-            final int row = (details.localPosition.dy / tile).floor().clamp(
-              0,
-              2,
-            );
-            unawaited(_onTileTap(row * 3 + column));
-          },
-          child: CustomPaint(
-            painter: PuzzlePainter(image: image, pieces: _pieces),
-            size: Size(constraints.maxWidth, constraints.maxHeight),
+  Widget _buildTile(int index) {
+    final int piece = _pieces[index];
+    return GestureDetector(
+      onTap: () => _onTileTap(index),
+      child: Container(
+        margin: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: piece == 0 ? AppColors.white : AppColors.primary,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.primary, width: 2),
+        ),
+        child: Center(
+          child: Text(
+            piece == 0 ? '' : '$piece',
+            style: AppTextStyles.title2Semibold.copyWith(
+              color: AppColors.white,
+            ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

@@ -3,10 +3,9 @@ import 'package:ui_kit/ui_kit.dart';
 import 'package:network_layer/network_layer.dart';
 
 import '../navigation/app_routes.dart';
+import '../widgets/app_avatar.dart';
 import 'combat_information_screen.dart';
 import 'player_information_screen.dart';
-import 'schedule_game_screen.dart';
-import 'statistics_screen.dart';
 
 /// Экран со списком всех игр (Discover Combats).
 ///
@@ -55,13 +54,6 @@ class _DiscoverCombatsScreenState extends State<DiscoverCombatsScreen> {
                 children: [
                   Row(
                     children: [
-                      IconButton(
-                        icon: const Icon(
-                          Icons.arrow_back,
-                          color: AppColors.white,
-                        ),
-                        onPressed: () => Navigator.pop(context),
-                      ),
                       Text(
                         'Discover\nCombats',
                         style: AppTextStyles.title2Semibold.copyWith(
@@ -153,15 +145,7 @@ class _DiscoverCombatsScreenState extends State<DiscoverCombatsScreen> {
                           ),
                           child: Row(
                             children: [
-                              const CircleAvatar(
-                                backgroundColor: AppColors.black,
-                                radius: 16,
-                                child: Icon(
-                                  Icons.person,
-                                  size: 16,
-                                  color: Colors.white,
-                                ),
-                              ),
+                              const AppAvatar(radius: 16, highlighted: true),
                               const SizedBox(width: 12),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,27 +189,6 @@ class _DiscoverCombatsScreenState extends State<DiscoverCombatsScreen> {
             ),
           ],
         ),
-      ),
-      // Нижняя панель
-      bottomNavigationBar: AppBottomBar(
-        currentIndex: 1,
-        onTap: (index) {
-          if (index == 0) {
-            Navigator.pushReplacement(
-              context,
-              AppRoutes.route(AppRoutes.statistics, const StatisticsScreen()),
-            );
-          }
-          if (index == 2) {
-            Navigator.pushReplacement(
-              context,
-              AppRoutes.route(
-                AppRoutes.scheduleGame,
-                const ScheduleGameScreen(),
-              ),
-            );
-          }
-        },
       ),
     );
   }
@@ -277,11 +240,7 @@ class _DiscoverCombatsScreenState extends State<DiscoverCombatsScreen> {
         ),
         child: Row(
           children: [
-            const CircleAvatar(
-              backgroundColor: AppColors.black,
-              radius: 16,
-              child: Icon(Icons.person, size: 16, color: Colors.white),
-            ),
+            const AppAvatar(radius: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8.0),
               child: Text(
@@ -291,11 +250,7 @@ class _DiscoverCombatsScreenState extends State<DiscoverCombatsScreen> {
                 ),
               ),
             ),
-            const CircleAvatar(
-              backgroundColor: AppColors.primary,
-              radius: 16,
-              child: Icon(Icons.person, size: 16, color: Colors.white),
-            ),
+            const AppAvatar(radius: 16),
 
             const SizedBox(width: 16),
             Expanded(

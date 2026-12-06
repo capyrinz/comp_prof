@@ -6,6 +6,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 import '../di/dependency_scope.dart';
 import '../navigation/app_routes.dart';
+import '../widgets/app_avatar.dart';
 import 'discover_combats_screen.dart';
 import 'player_information_screen.dart';
 import 'schedule_game_screen.dart';
@@ -37,11 +38,7 @@ class SideMenu extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Row(
                 children: [
-                  const CircleAvatar(
-                    radius: 24,
-                    backgroundColor: AppColors.inputLine,
-                    child: Icon(Icons.person, color: AppColors.white),
-                  ),
+                  const AppAvatar(radius: 24),
                   const SizedBox(width: 12),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,13 +97,6 @@ class SideMenu extends StatelessWidget {
                     'Discover Combat',
                     AppRoutes.discoverCombats,
                     () => const DiscoverCombatsScreen(),
-                  ),
-                  _buildMenuItem(
-                    context,
-                    Icons.chat_bubble_outline,
-                    'Chat',
-                    null,
-                    null,
                   ),
                   _buildMenuItem(
                     context,

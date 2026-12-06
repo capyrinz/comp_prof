@@ -5,8 +5,8 @@ import 'package:ui_kit/ui_kit.dart';
 
 import 'data/config/app_config.dart';
 import 'data/repositories/auth_repository_impl.dart';
+import 'data/repositories/demo_auth_repository.dart';
 import 'data/repositories/session_repository_impl.dart';
-import 'data/services/appmetrica_analytics_service.dart';
 import 'data/services/local_notification_service.dart';
 import 'data/services/noop_analytics_service.dart';
 import 'domain/repositories/auth_repository.dart';
@@ -30,12 +30,10 @@ Future<void> main() async {
   final SharedPreferences prefs = await SharedPreferences.getInstance();
   final SessionRepository session = SharedPreferencesSessionRepository(prefs);
   final GameNotificationService notifications = LocalGameNotificationService();
-  final AnalyticsService analytics = AppConfig.appmetricaApiKey.isEmpty
-      ? NoopAnalyticsService()
-      : AppMetricaAnalyticsService();
-  final AuthRepository auth = ApiAuthRepository(
-    ApiClient(baseUrl: AppConfig.apiBaseUrl),
-  );
+  final AnalyticsService analytics = NoopAnalyticsService();
+  final AuthRepository auth = AppConfig.apiBaseUrl.isEmpty
+      ? DemoAuthRepository()
+      : ApiAuthRepository(ApiClient(baseUrl: AppConfig.apiBaseUrl));
 
   await notifications.initialize();
   await analytics.activate();

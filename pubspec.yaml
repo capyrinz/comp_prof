@@ -14,10 +14,10 @@ dependencies:
   ui_kit:
     path: ../ui_kit
   image_picker: ^1.1.2
+  path_provider: ^2.1.5
   shared_preferences: ^2.3.2
   flutter_local_notifications: ^17.2.3
   timezone: ^0.9.4
-  appmetrica_plugin: ^4.1.0
   image: ^4.13.1
 
 dev_dependencies:
@@ -29,15 +29,10 @@ dev_dependencies:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/images/Avatar.png"
+  image_path: "assets/images/onBoard3.png"
 
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/Avatar.png
-    - assets/images/Group 65.png
-    - assets/images/Group 66.png
-    - assets/images/Group 67.png
-    - assets/images/Image(2).png
-    - assets/images/Image(3).png
-    - assets/images/Image(4).png
+    - assets/images/
+    - assets/docs/

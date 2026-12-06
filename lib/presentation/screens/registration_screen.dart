@@ -8,7 +8,8 @@ import '../../domain/repositories/auth_repository.dart';
 import '../../domain/validators/email_validator.dart';
 import '../di/dependency_scope.dart';
 import '../navigation/app_routes.dart';
-import 'landing_screen.dart';
+import '../widgets/app_image.dart';
+import 'legal_document_screen.dart';
 import 'login_screen.dart';
 
 /// Экран создания аккаунта с валидацией email и вызовом репозитория.
@@ -82,17 +83,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-      await dependencies.sessionRepository.saveLoginStatus(true);
-      unawaited(
-        dependencies.analytics.reportEvent(
-          'registration_success',
-          <String, Object>{'email': _emailController.text.trim()},
-        ),
-      );
+      unawaited(dependencies.analytics.reportEvent('registration_success'));
       if (!mounted) return;
-      await Navigator.of(context).pushReplacement(
-        AppRoutes.route(AppRoutes.landing, const LandingScreen()),
-      );
+      await Navigator.of(
+        context,
+      ).pushReplacement(AppRoutes.route(AppRoutes.login, const LoginScreen()));
     } on AuthFailure catch (error) {
       AppLogger.error('RegistrationScreen', 'Регистрация', error.message);
       if (mounted) _showMessage(error.message);
@@ -135,18 +130,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Center(
-                        child: Container(
-                          height: 120,
-                          width: 120,
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.1),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.person_add_alt_1,
-                            size: 60,
-                            color: AppColors.primary,
-                          ),
+                        child: AppImage(
+                          'assets/images/createAcc.png',
+                          height: 140,
+                          fit: BoxFit.contain,
+                          cacheWidth: 640,
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -249,6 +237,74 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                               onPressed: _handleRegistration,
                             ),
                       const SizedBox(height: 24),
+                      Center(
+                        child: Column(
+                          children: [
+                            Text(
+                              'Connect With:',
+                              style: AppTextStyles.captionSemibold.copyWith(
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                CircleAvatar(
+                                  backgroundColor: AppColors.error,
+                                  radius: 20,
+                                  child: const Icon(
+                                    Icons.g_mobiledata,
+                                    color: Colors.white,
+                                    size: 30,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                CircleAvatar(
+                                  backgroundColor: AppColors.accent,
+                                  radius: 20,
+                                  child: const Icon(
+                                    Icons.facebook,
+                                    color: Colors.white,
+                                    size: 30,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          TextButton(
+                            onPressed: () => Navigator.push(
+                              context,
+                              AppRoutes.route(
+                                'privacy_policy',
+                                const LegalDocumentScreen(
+                                  isPrivacyPolicy: true,
+                                ),
+                              ),
+                            ),
+                            child: const Text('Privacy Policy'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.push(
+                              context,
+                              AppRoutes.route(
+                                'user_agreement',
+                                const LegalDocumentScreen(
+                                  isPrivacyPolicy: false,
+                                ),
+                              ),
+                            ),
+                            child: const Text('User Agreement'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                       Center(
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,

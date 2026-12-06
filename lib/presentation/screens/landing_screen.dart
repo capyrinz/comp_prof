@@ -3,10 +3,12 @@ import 'package:ui_kit/ui_kit.dart';
 import 'package:network_layer/network_layer.dart';
 
 import '../navigation/app_routes.dart';
+import '../widgets/app_avatar.dart';
+import '../widgets/app_image.dart';
 import 'discover_combats_screen.dart';
 import 'schedule_game_screen.dart';
-import 'statistics_screen.dart';
 import 'side_menu.dart';
+import 'statistics_screen.dart';
 
 /// Класс отвечает за отображение главного экрана приложения с навигацией.
 ///
@@ -64,11 +66,7 @@ class _LandingScreenState extends State<LandingScreen> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircleAvatar(
-              backgroundColor: AppColors.black,
-              radius: 12,
-              child: Icon(Icons.person, size: 16, color: Colors.white),
-            ),
+            const AppAvatar(radius: 12),
             const SizedBox(width: 8),
             Text('Stone Stellar', style: AppTextStyles.captionSemibold),
           ],
@@ -82,7 +80,13 @@ class _LandingScreenState extends State<LandingScreen> {
             AppCard(
               title: "Schedule",
               description: "Easily schedule event/games then find like minded players for battle.",
-              icon: Icons.calendar_month,
+              illustration: AppImage(
+                'assets/images/card1.png',
+                width: 90,
+                height: 90,
+                fit: BoxFit.contain,
+                cacheWidth: 240,
+              ),
               onTap: () => Navigator.push(
                 context,
                 AppRoutes.route(
@@ -96,7 +100,13 @@ class _LandingScreenState extends State<LandingScreen> {
               title: "Statistics",
               description:
                   "All data from previous and upcoming games can be found here",
-              icon: Icons.bar_chart,
+              illustration: AppImage(
+                'assets/images/card2.png',
+                width: 90,
+                height: 90,
+                fit: BoxFit.contain,
+                cacheWidth: 240,
+              ),
               onTap: () => Navigator.push(
                 context,
                 AppRoutes.route(AppRoutes.statistics, const StatisticsScreen()),
@@ -107,7 +117,13 @@ class _LandingScreenState extends State<LandingScreen> {
               title: "Discover Combats",
               description:
                   "Find out what's new and complete challenges and earn cash",
-              icon: Icons.explore,
+              illustration: AppImage(
+                'assets/images/card3.png',
+                width: 90,
+                height: 90,
+                fit: BoxFit.contain,
+                cacheWidth: 240,
+              ),
               onTap: () => Navigator.push(
                 context,
                 AppRoutes.route(
@@ -119,45 +135,25 @@ class _LandingScreenState extends State<LandingScreen> {
             const SizedBox(height: 16),
             AppCard(
               title: "Message Players",
-              description: "Found the profile of a player that interests you? Start a conversation.",
-              icon: Icons.chat_bubble_outline,
-              onTap: () {},
+              description: "Find opponents and stay in touch with your team.",
+              illustration: AppImage(
+                'assets/images/card4.png',
+                width: 90,
+                height: 90,
+                fit: BoxFit.contain,
+                cacheWidth: 240,
+              ),
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Чат с игроками появится позже'),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 40),
           ],
         ),
-      ),
-      bottomNavigationBar: AppBottomBar(
-        currentIndex: 2,
-        onTap: (index) {
-          AppLogger.debug(
-            'LandingScreen',
-            'Навигация',
-            'Нажата кнопка нижней панели: $index',
-          );
-          if (index == 0) {
-            Navigator.push(
-              context,
-              AppRoutes.route(AppRoutes.statistics, const StatisticsScreen()),
-            );
-          } else if (index == 1) {
-            Navigator.push(
-              context,
-              AppRoutes.route(
-                AppRoutes.discoverCombats,
-                const DiscoverCombatsScreen(),
-              ),
-            );
-          } else if (index == 2) {
-            Navigator.push(
-              context,
-              AppRoutes.route(
-                AppRoutes.scheduleGame,
-                const ScheduleGameScreen(),
-              ),
-            );
-          }
-        },
       ),
     );
   }

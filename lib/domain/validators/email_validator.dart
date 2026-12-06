@@ -8,9 +8,7 @@
 class EmailValidator {
   const EmailValidator._();
 
-  static final RegExp _pattern = RegExp(
-    r'^[^\s@]+@[^\s@]+\.[a-zA-Zа-яА-ЯёЁ]{2,}$',
-  );
+  static final RegExp _pattern = RegExp(r'^[a-z0-9]+@[a-z0-9]+\.[a-z]{2,}$');
 
   /// Возвращает null для корректного адреса, иначе текст ошибки.
   static String? validate(String? value) {

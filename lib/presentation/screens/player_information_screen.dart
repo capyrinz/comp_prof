@@ -6,10 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:network_layer/network_layer.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../domain/entities/image_limits.dart';
 import '../di/dependency_scope.dart';
+import '../widgets/app_avatar.dart';
 
 /// Экран профиля игрока с безопасным выбором и сохранением аватара.
 ///
@@ -34,12 +36,20 @@ class _PlayerInformationScreenState extends State<PlayerInformationScreen> {
 
   File? _imageFile;
   bool _isProcessing = false;
+  bool _avatarRestored = false;
 
   @override
   void initState() {
     super.initState();
     AppLogger.info('PlayerInformationScreen', 'Жизненный цикл', 'initState');
-    if (widget.isCurrentUser) _restoreAvatar();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!widget.isCurrentUser || _avatarRestored) return;
+    _avatarRestored = true;
+    unawaited(_restoreAvatar());
   }
 
   Future<void> _restoreAvatar() async {
@@ -177,8 +187,9 @@ class _PlayerInformationScreenState extends State<PlayerInformationScreen> {
           )
         : decoded;
 
+    final Directory documents = await getApplicationDocumentsDirectory();
     final Directory directory = Directory(
-      '${Directory.current.path}${Platform.pathSeparator}avatars',
+      '${documents.path}${Platform.pathSeparator}avatars',
     );
     await directory.create(recursive: true);
     final File destination = File(
@@ -245,19 +256,10 @@ class _PlayerInformationScreenState extends State<PlayerInformationScreen> {
                     onTap: widget.isCurrentUser ? _showImageSourceDialog : null,
                     child: Stack(
                       children: <Widget>[
-                        CircleAvatar(
+                        AppAvatar(
                           radius: 40,
-                          backgroundColor: AppColors.black,
-                          backgroundImage: _imageFile != null
-                              ? FileImage(_imageFile!)
-                              : null,
-                          child: _imageFile == null
-                              ? const Icon(
-                                  Icons.person,
-                                  size: 40,
-                                  color: AppColors.white,
-                                )
-                              : null,
+                          imagePath: _imageFile?.path,
+                          highlighted: !widget.isCurrentUser,
                         ),
                         if (widget.isCurrentUser)
                           const Positioned(

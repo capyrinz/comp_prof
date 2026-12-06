@@ -8,7 +8,10 @@ import '../../domain/repositories/auth_repository.dart';
 import '../../domain/validators/email_validator.dart';
 import '../di/dependency_scope.dart';
 import '../navigation/app_routes.dart';
-import 'landing_screen.dart';
+import '../widgets/app_image.dart';
+import 'legal_document_screen.dart';
+import 'main_shell.dart';
+import 'registration_screen.dart';
 
 /// Экран авторизации с валидацией email и запросом через репозиторий.
 ///
@@ -62,15 +65,11 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _passwordController.text,
       );
       await dependencies.sessionRepository.saveLoginStatus(true);
-      unawaited(
-        dependencies.analytics.reportEvent('login_success', <String, Object>{
-          'email': _emailController.text.trim(),
-        }),
-      );
+      unawaited(dependencies.analytics.reportEvent('login_success'));
       if (!mounted) return;
-      await Navigator.of(context).pushReplacement(
-        AppRoutes.route(AppRoutes.landing, const LandingScreen()),
-      );
+      await Navigator.of(
+        context,
+      ).pushReplacement(AppRoutes.route(AppRoutes.landing, const MainShell()));
     } on AuthFailure catch (error) {
       AppLogger.error('LoginScreen', 'Авторизация', error.message);
       if (mounted) _showMessage(error.message);
@@ -101,18 +100,11 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Center(
-                  child: Container(
-                    height: 200,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Icon(
-                      Icons.sports_esports,
-                      size: 80,
-                      color: AppColors.primary,
-                    ),
+                  child: AppImage(
+                    'assets/images/login.png',
+                    height: 170,
+                    fit: BoxFit.contain,
+                    cacheWidth: 640,
                   ),
                 ),
                 const SizedBox(height: 32),
@@ -161,9 +153,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () =>
                         _showMessage('Восстановление пароля скоро'),
                     child: Text(
-                      'Forget Password?',
+                      'Forgot Password?',
                       style: AppTextStyles.captionSemibold.copyWith(
-                        color: AppColors.black,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -214,7 +206,33 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        AppRoutes.route(
+                          'privacy_policy',
+                          const LegalDocumentScreen(isPrivacyPolicy: true),
+                        ),
+                      ),
+                      child: const Text('Privacy Policy'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        AppRoutes.route(
+                          'user_agreement',
+                          const LegalDocumentScreen(isPrivacyPolicy: false),
+                        ),
+                      ),
+                      child: const Text('User Agreement'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
                 Center(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -224,7 +242,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: AppTextStyles.captionRegular,
                       ),
                       GestureDetector(
-                        onTap: () => Navigator.pop(context),
+                        onTap: () => Navigator.pushReplacement(
+                          context,
+                          AppRoutes.route(
+                            AppRoutes.registration,
+                            const RegistrationScreen(),
+                          ),
+                        ),
                         child: Text(
                           'Create Account',
                           style: AppTextStyles.captionSemibold.copyWith(

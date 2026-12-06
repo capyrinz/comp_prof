@@ -6,6 +6,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 import '../di/dependency_scope.dart';
 import '../navigation/app_routes.dart';
+import '../widgets/app_image.dart';
 import 'registration_screen.dart';
 
 /// Онбординг из трёх экранов, показываемый только при первом запуске.
@@ -28,17 +29,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         <String, dynamic>{
           'title': 'Get Paid! Playing\nVideo Game',
           'description': 'Earn points and real cash when you win a battle with no delay in cashing out',
-          'icon': Icons.monetization_on,
+          'image': 'assets/images/onBoard1.png',
         },
         <String, dynamic>{
           'title': 'Schedule Games\nWith Friends',
           'description': 'Easily create an upcoming event and get ready for battle. Yeah! real combat fella.',
-          'icon': Icons.calendar_month,
+          'image': 'assets/images/onBoard2.png',
         },
         <String, dynamic>{
-          'title': 'Text, Audio and\nVideo Chat',
-          'description': 'Intuitive real life experience on mobile. Chat with fellow gamers before and after combat for free!',
-          'icon': Icons.chat_bubble,
+          'title': 'Join Combats\nAnd Win',
+          'description': 'Intuitive real life experience on mobile. Find opponents and join combats for free!',
+          'image': 'assets/images/onBoard3.png',
         },
       ];
 
@@ -101,12 +102,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          _onboardingData[index]['icon'] as IconData,
-                          size: 200,
-                          color: AppColors.primary.withValues(alpha: 0.2),
+                        Flexible(
+                          child: AppImage(
+                            _onboardingData[index]['image']! as String,
+                            fit: BoxFit.contain,
+                            cacheWidth: 900,
+                          ),
                         ),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 32),
                         Text(
                           _onboardingData[index]['title']! as String,
                           textAlign: TextAlign.center,

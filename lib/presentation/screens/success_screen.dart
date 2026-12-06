@@ -2,8 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../navigation/app_routes.dart';
-import 'landing_screen.dart';
+import 'main_shell.dart';
 
+/// Экран успешной публикации запланированной игры.
+///
+/// Назначение: подтвердить создание события и вернуть пользователя к
+/// статистике или на главный экран.
+///
+/// Дата создания: 15-11-2026
+/// Автор создания: 7
 class SuccessScreen extends StatelessWidget {
   const SuccessScreen({super.key});
 
@@ -60,9 +67,11 @@ class SuccessScreen extends StatelessWidget {
                 child: AppButton(
                   text: 'Statistics',
                   onPressed: () {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      AppRoutes.route(AppRoutes.landing, const LandingScreen()),
+                    Navigator.of(context).pushAndRemoveUntil(
+                      AppRoutes.route(
+                        AppRoutes.landing,
+                        const MainShell(initialIndex: 0),
+                      ),
                       (Route<dynamic> route) => false,
                     );
                   },

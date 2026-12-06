@@ -22,7 +22,7 @@ class ApiAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    AppLogger.info('AuthRepository', 'Авторизация', 'Запрос входа: $email');
+    AppLogger.info('AuthRepository', 'Авторизация', 'Запрос входа');
     return _run(() => _api.login(email, password), event: 'Авторизация');
   }
 
@@ -34,11 +34,7 @@ class ApiAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    AppLogger.info(
-      'AuthRepository',
-      'Регистрация',
-      'Запрос регистрации: $email',
-    );
+    AppLogger.info('AuthRepository', 'Регистрация', 'Запрос регистрации');
     return _run(
       () => _api.register(
         fullName: fullName,
@@ -83,11 +79,7 @@ class ApiAuthRepository implements AuthRepository {
   }) async {
     try {
       final UserProfile profile = await request();
-      AppLogger.debug(
-        'AuthRepository',
-        event,
-        'Ответ получен: ${profile.toJson()}',
-      );
+      AppLogger.debug('AuthRepository', event, 'Ответ получен: ${profile.id}');
       return _toDomain(profile);
     } on NetworkException catch (error, stackTrace) {
       AppLogger.error(

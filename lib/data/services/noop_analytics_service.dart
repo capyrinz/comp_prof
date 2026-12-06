@@ -4,19 +4,15 @@ import '../../domain/services/analytics_service.dart';
 
 /// Реализация аналитики по умолчанию без внешнего сервиса.
 ///
-/// Назначение: сохранить работоспособность приложения, когда ключ AppMetrica
-/// не передан, и не создавать ложные сетевые события.
+/// Назначение: сохранить работоспособность приложения без внешнего сервиса
+/// и не создавать ложные сетевые события.
 ///
 /// Дата создания: 24-11-2026
 /// Автор создания: 7
 class NoopAnalyticsService implements AnalyticsService {
   @override
   Future<void> activate() async {
-    AppLogger.info(
-      'AnalyticsService',
-      'Инициализация',
-      'Аналитика отключена: ключ не передан',
-    );
+    AppLogger.info('AnalyticsService', 'Инициализация', 'Аналитика отключена');
   }
 
   @override

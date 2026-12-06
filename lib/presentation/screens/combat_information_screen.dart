@@ -3,6 +3,7 @@ import 'package:ui_kit/ui_kit.dart';
 import 'package:network_layer/network_layer.dart';
 
 import '../navigation/app_routes.dart';
+import '../widgets/app_avatar.dart';
 import 'game_image_screen.dart';
 import 'game_circle_screen.dart';
 
@@ -94,14 +95,14 @@ class _CombatInformationScreenState extends State<CombatInformationScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _buildPlayerAvatar('Guy Hawkins', true),
+                      _buildPlayerAvatar('Guy Hawkins'),
                       Text(
                         'VS',
                         style: AppTextStyles.title2ExtraBold.copyWith(
                           color: AppColors.primary,
                         ),
                       ),
-                      _buildPlayerAvatar('Travis Black', false),
+                      _buildPlayerAvatar('Travis Black'),
                     ],
                   ),
                 ],
@@ -215,14 +216,10 @@ class _CombatInformationScreenState extends State<CombatInformationScreen> {
     );
   }
 
-  Widget _buildPlayerAvatar(String name, bool isBlue) {
+  Widget _buildPlayerAvatar(String name) {
     return Column(
       children: [
-        CircleAvatar(
-          radius: 24,
-          backgroundColor: isBlue ? AppColors.accent : AppColors.black,
-          child: const Icon(Icons.person, color: AppColors.white),
-        ),
+        const AppAvatar(radius: 24),
         const SizedBox(height: 8),
         Text(name, style: AppTextStyles.caption2Regular.copyWith(fontSize: 10)),
       ],

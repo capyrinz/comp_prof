@@ -2,8 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../navigation/app_routes.dart';
-import 'landing_screen.dart';
+import 'main_shell.dart';
 
+/// Экран подтверждения успешного присоединения к бою.
+///
+/// Назначение: показать результат действия и вернуть игрока на главный экран.
+///
+/// Дата создания: 15-11-2026
+/// Автор создания: 7
 class JoinSuccessScreen extends StatelessWidget {
   const JoinSuccessScreen({super.key});
 
@@ -23,7 +29,7 @@ class JoinSuccessScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.pushAndRemoveUntil(
                       context,
-                      AppRoutes.route(AppRoutes.landing, const LandingScreen()),
+                      AppRoutes.route(AppRoutes.landing, const MainShell()),
                       (route) => false,
                     );
                   },
@@ -68,7 +74,7 @@ class JoinSuccessScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.pushAndRemoveUntil(
                       context,
-                      AppRoutes.route(AppRoutes.landing, const LandingScreen()),
+                      AppRoutes.route(AppRoutes.landing, const MainShell()),
                       (route) => false,
                     );
                   },

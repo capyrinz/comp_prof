@@ -2,7 +2,7 @@
 ///
 /// Назначение: детерминированно выбрать один и тот же ассет для всех игроков
 /// по идентификатору игры и сформировать seed для одинакового стартового
-/// положения пазла. Список ассетов — идентификаторы из Figma-макета.
+/// положения пазла. Список содержит иллюстрации, поставляемые в приложении.
 ///
 /// Дата создания: 24-11-2026
 /// Автор создания: 7
@@ -14,12 +14,13 @@ class GameImageSelection {
   });
 
   static const List<String> assetPaths = <String>[
-    'assets/images/Group 65.png',
-    'assets/images/Image(2).png',
-    'assets/images/Image(3).png',
-    'assets/images/Image(4).png',
-    'assets/images/Group 66.png',
-    'assets/images/Group 67.png',
+    'assets/images/onBoard1.png',
+    'assets/images/onBoard2.png',
+    'assets/images/onBoard3.png',
+    'assets/images/card1.png',
+    'assets/images/card2.png',
+    'assets/images/card3.png',
+    'assets/images/card4.png',
   ];
 
   final String gameId;
