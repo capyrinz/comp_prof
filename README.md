@@ -20,7 +20,8 @@ flutter run --dart-define=API_BASE_URL=<адрес> --dart-define=NOTIFICATION_T
   с ограничением `cacheWidth`.
 - Аватары используют `assets/images/avatarDefault.png`; розовая обводка
   показывается только у Scott Brown.
-- Текст приложения набран шрифтом Poppins из `../ui_kit` (веса 400–800).
+- Текст приложения набран шрифтом Poppins из `assets/fonts/` и `../ui_kit` (веса 400–800).
+- Иконки Figma лежат в `assets/icons/`: розовые для меню, белые для нижней панели.
 
 ## Проверки
 
@@ -37,6 +38,7 @@ APK: `build/app/outputs/flutter-apk/app-release.apk`.
 
 ## Документация
 
-- `PROJECT_ANALYSIS.md` — архитектура, критерии, команды, презентационные слайды.
-- `schedule.md` — kanban, веса критериев и порядок файлов по спринтам.
-- `fig/s1.png` … `fig/s8.png` — Figma-макеты спринтов.
+- `spravki/PROJECT_ANALYSIS.md` — архитектура, критерии, команды, презентационные слайды.
+- `spravki/schedule.md` — kanban, веса критериев и порядок файлов по спринтам.
+- `spravki/presa.md` — текст слайдов, схема классов и производительность.
+- `spravki/fig/s1.png` … `s8.png` — Figma-макеты спринтов.

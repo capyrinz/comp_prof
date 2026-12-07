@@ -85,8 +85,8 @@ class _GameCircleScreenState extends State<GameCircleScreen>
             actions: [
               TextButton(
                 onPressed: () {
-                  Navigator.pop(context); // Закрываем диалог
-                  Navigator.pop(context); // Выходим из игры назад
+                  Navigator.of(context).pop();
+                  unawaited(_finish('lose'));
                 },
                 child: const Text('Выйти'),
               ),
@@ -111,6 +111,15 @@ class _GameCircleScreenState extends State<GameCircleScreen>
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (mounted) _seconds.value++;
     });
+  }
+
+  Future<void> _finish(String status) async {
+    _timer?.cancel();
+    _isPlaying = false;
+    if (!mounted) return;
+    await Navigator.of(context).pushReplacement(
+      AppRoutes.route(AppRoutes.gameEnd, GameEndScreen(status: status)),
+    );
   }
 
   Future<void> _onCircleTap(int number) async {
@@ -153,9 +162,7 @@ class _GameCircleScreenState extends State<GameCircleScreen>
               }),
         );
 
-        await Navigator.of(context).pushReplacement(
-          AppRoutes.route(AppRoutes.gameEnd, const GameEndScreen()),
-        );
+        await _finish('win');
       }
     } else {
       setState(() {
@@ -288,20 +295,13 @@ class _GameCircleScreenState extends State<GameCircleScreen>
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
             child: AppButton(
               text: 'Surrender',
-              onPressed: () async {
+              onPressed: () {
                 AppLogger.info(
                   'GameCircleScreen',
                   'Пользовательский ввод',
                   'Игрок сдался (Surrender)',
                 );
-                _timer?.cancel();
-                if (!mounted) return;
-                await Navigator.of(context).pushReplacement(
-                  AppRoutes.route(
-                    AppRoutes.gameEnd,
-                    const GameEndScreen(status: 'surrender'),
-                  ),
-                );
+                unawaited(_finish('surrender'));
               },
             ),
           ),

@@ -25,6 +25,7 @@ class AppRoutes {
   static const String success = '/success';
   static const String joinSuccess = '/join-success';
   static const String playerInformation = '/player-information';
+  static const String chat = '/chat';
 
   /// Создаёт маршрут с именем, доступным [LastScreenObserver].
   static Route<T> route<T>(String name, Widget page) {

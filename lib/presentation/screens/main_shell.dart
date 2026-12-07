@@ -1,16 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:network_layer/network_layer.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import '../di/dependency_scope.dart';
+import '../navigation/app_routes.dart';
+import '../widgets/app_icon.dart';
 import 'discover_combats_screen.dart';
 import 'landing_screen.dart';
 import 'player_information_screen.dart';
+import 'schedule_game_screen.dart';
+import 'side_menu.dart';
 import 'statistics_screen.dart';
 
 /// Корневой экран с постоянной нижней навигацией по пяти вкладкам.
 ///
-/// Назначение: сохранять нижнюю панель между вкладками, чтобы выступ плавно
-/// перемещался к активной вкладке без пересоздания экрана.
+/// Назначение: хранить активную вкладку и показывать единый bottom bar.
 ///
 /// Дата создания: 06-12-2026
 /// Автор создания: 7
@@ -19,11 +25,15 @@ class MainShell extends StatefulWidget {
 
   final int initialIndex;
 
+  static MainShellState? of(BuildContext context) =>
+      context.findAncestorStateOfType<MainShellState>();
+
   @override
-  State<MainShell> createState() => _MainShellState();
+  State<MainShell> createState() => MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+/// Состояние [MainShell] для открытия drawer из дочерних вкладок.
+class MainShellState extends State<MainShell> {
   static const List<Widget> _tabs = <Widget>[
     StatisticsScreen(),
     DiscoverCombatsScreen(),
@@ -32,6 +42,7 @@ class _MainShellState extends State<MainShell> {
     PlayerInformationScreen(isCurrentUser: true),
   ];
 
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late int _index;
 
   @override
@@ -43,26 +54,111 @@ class _MainShellState extends State<MainShell> {
     AppLogger.info('MainShell', 'Жизненный цикл', 'Открыта вкладка $_index');
   }
 
+  /// Возвращает имя маршрута для восстановления выбранной вкладки.
+  String _routeForTab(int index) => switch (index) {
+    0 => AppRoutes.statistics,
+    1 => AppRoutes.discoverCombats,
+    3 => AppRoutes.chat,
+    4 => AppRoutes.playerInformation,
+    _ => AppRoutes.landing,
+  };
+
+  /// Открывает боковое меню.
+  void openDrawer() => _scaffoldKey.currentState?.openDrawer();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
+      extendBody: true,
+      drawer: const SideMenu(),
       body: IndexedStack(index: _index, children: _tabs),
       bottomNavigationBar: AppBottomBar(
         currentIndex: _index,
         onTap: (int index) {
+          if (index == 2) {
+            AppLogger.debug('MainShell', 'Навигация', 'Открыт Schedule Game');
+            if (_index != 2) setState(() => _index = 2);
+            Navigator.push(
+              context,
+              AppRoutes.route(
+                AppRoutes.scheduleGame,
+                const ScheduleGameScreen(),
+              ),
+            );
+            return;
+          }
           if (index == _index) return;
           AppLogger.debug('MainShell', 'Навигация', 'Открыта вкладка $index');
           setState(() => _index = index);
+          unawaited(
+            DependencyScope.of(context).sessionRepository
+                .saveLastScreen(_routeForTab(index)),
+          );
         },
+        items: <AppBottomBarItem>[
+          AppBottomBarItem(
+            icon: Icons.bar_chart,
+            label: 'Statistics',
+            index: 0,
+            iconBuilder: (color, size) => AppIcon(
+              'assets/icons/statIcon.png',
+              size: size,
+              color: color,
+              fallback: Icons.bar_chart,
+            ),
+          ),
+          AppBottomBarItem(
+            icon: Icons.location_on_outlined,
+            label: 'Discover',
+            index: 1,
+            iconBuilder: (color, size) => AppIcon(
+              'assets/icons/locationIcon.png',
+              size: size,
+              color: color,
+              fallback: Icons.location_on_outlined,
+            ),
+          ),
+          AppBottomBarItem(
+            icon: Icons.calendar_month_outlined,
+            label: 'Schedule',
+            index: 2,
+            iconBuilder: (color, size) => AppIcon(
+              'assets/icons/scheduleIcon.png',
+              size: size,
+              color: color,
+              fallback: Icons.calendar_month_outlined,
+            ),
+          ),
+          AppBottomBarItem(
+            icon: Icons.chat_bubble_outline,
+            label: 'Chat',
+            index: 3,
+            iconBuilder: (color, size) => AppIcon(
+              'assets/icons/chatIcon.png',
+              size: size,
+              color: color,
+              fallback: Icons.chat_bubble_outline,
+            ),
+          ),
+          AppBottomBarItem(
+            icon: Icons.person_outline,
+            label: 'Profile',
+            index: 4,
+            iconBuilder: (color, size) => AppIcon(
+              'assets/icons/profileIcon.png',
+              size: size,
+              color: color,
+              fallback: Icons.person_outline,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
 /// Заглушка вкладки Chat до появления полноценного чата.
-///
-/// Дата создания: 06-12-2026
-/// Автор создания: 7
 class _ChatTab extends StatelessWidget {
   const _ChatTab();
 
@@ -80,11 +176,16 @@ class _ChatTab extends StatelessWidget {
           ),
         ),
       ),
-      body: Center(
-        child: Text(
-          'Chat will be available soon',
-          style: AppTextStyles.captionRegular.copyWith(
-            color: AppColors.description,
+      body: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.paddingOf(context).bottom + 120,
+        ),
+        child: Center(
+          child: Text(
+            'Chat will be available soon',
+            style: AppTextStyles.captionRegular.copyWith(
+              color: AppColors.description,
+            ),
           ),
         ),
       ),

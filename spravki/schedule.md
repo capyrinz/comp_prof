@@ -30,7 +30,7 @@
 ## Файлы по спринтам
 
 ### Спринт 1 — UIKit
-`C:\ui_kit\pubspec.yaml`, `lib\ui_kit.dart`, `src\theme`, `src\widgets`, `test\ui_kit_test.dart`, `example\`, `README.md`, `CHANGELOG.md`, `analysis_options.yaml`. Шрифт — Poppins (400–800). Нижняя панель: 5 пунктов, по центру Schedule, выступ плавно перемещается к активной вкладке.
+`C:\ui_kit\pubspec.yaml`, `lib\ui_kit.dart`, `src\theme`, `src\widgets`, `test\ui_kit_test.dart`, `example\`, `README.md`, `CHANGELOG.md`, `analysis_options.yaml`. Шрифт — Poppins (400–800). Нижняя панель: 5 пунктов (Statistics, Discover, Schedule, Chat, Profile), 5 равных вкладок, перетекающий купол и активный круг, extendBody/SafeArea.
 
 ### Спринт 2 — Network Layer
 `C:\network_layer\pubspec.yaml`, `src\network_exceptions.dart`, `src\app_logger.dart`, `src\api_client.dart`, `src\api_endpoints.dart`, `src\models.dart`, `src\network_api.dart`, `test\network_layer_test.dart`, `test\support\mock_web_server.dart`, `README.md`, `CHANGELOG.md`.

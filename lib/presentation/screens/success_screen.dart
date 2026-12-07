@@ -77,6 +77,20 @@ class SuccessScreen extends StatelessWidget {
                   },
                 ),
               ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pushAndRemoveUntil(
+                    AppRoutes.route(AppRoutes.landing, const MainShell()),
+                    (Route<dynamic> route) => false,
+                  );
+                },
+                child: Text(
+                  'Back to Landing',
+                  style: AppTextStyles.captionSemibold.copyWith(
+                    color: AppColors.white,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

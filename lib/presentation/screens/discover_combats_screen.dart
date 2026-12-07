@@ -182,6 +182,9 @@ class _DiscoverCombatsScreenState extends State<DiscoverCombatsScreen> {
                         'Circle',
                         '13:30 AM',
                       ),
+                      SizedBox(
+                        height: MediaQuery.paddingOf(context).bottom + 120,
+                      ),
                     ],
                   ),
                 ),

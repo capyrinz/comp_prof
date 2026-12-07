@@ -22,12 +22,13 @@
 
 ## Слайд 3. Что реализовано
 
-- Splash с фирменным блоком и `Graphics1.png`, три экрана онбординга с `onBoard1–3.png`, Login и Registration с `login.png`/`createAcc.png`, Landing с четырьмя карточками `card1–4.png` и четырьмя вкладками.
+- Splash с фирменным блоком и `Graphics1.png`, три экрана онбординга с `onBoard1–3.png`, Login и Registration с `login.png`/`createAcc.png`, Landing с четырьмя карточками `card1–4.png`.
+- Нижняя навигация: 5 равноправных вкладок (Statistics, Discover, Schedule, Chat, Profile) в `Row` по `screenWidth / 5`; розовый купол с белым активным кругом перетекает за выбранной вкладкой, центральная Schedule открывает Schedule Game; `extendBody: true`, SafeArea и нижний отступ контента.
 - Schedule Game, Discover Combats (демо-данные), Combat Information.
 - Player Information, Statistics с тремя метриками: THIS WEEK EARNINGS / Played Games / Scheduled Games.
 - Game Image с пронумерованными плитками, Game Circle, Game End, Success; политика и соглашение доступны в меню.
 - Локальные уведомления, сохранение сессии и последнего экрана после перезапуска.
-- Все аватары используют `avatarDefault.png`; розовая обводка только у Scott Brown.
+- Иконки бокового меню и нижнего бара — PNG из Figma (`assets/icons/`), аватары — `avatarDefault.png`; розовая обводка только у Scott Brown.
 
 ![карта экранов](fig/s3.png)
 
@@ -88,14 +89,25 @@ classDiagram
 
 **Речь:** «Presentation зависит только от интерфейсов domain. В демо-режиме без `API_BASE_URL` используется `DemoAuthRepository`, в прод-режиме — `ApiAuthRepository` поверх `INetworkApi`. `DependencyScope` собирает граф зависимостей до запуска UI, а `network_layer` покрывает 11 запросов и тестируется отдельно».
 
-## Слайд 5. Производительность и кэширование
+## Слайд 5. Производительность (с диаграммой)
 
-- Все PNG-иллюстрации лежат в `assets/images` и объявлены каталогом в `pubspec.yaml`.
-- `AppImage` использует встроенный кэш Flutter и `cacheWidth`, поэтому большие PNG не декодируются в полном размере.
-- Шрифт Poppins подключён в `ui_kit`; веса 400–800 совпадают с макетом, дубли шрифтов не создаются.
+- PNG из `assets/images` и `assets/icons` объявлены каталогами; `AppImage`/`AppIcon` используют кэш Flutter и `errorBuilder`.
+- Шрифт Poppins подключён (400–800) через UI Kit/приложение, дубли не создаются.
 - Аватар ограничен 640 px и quality 85, сохраняется через `path_provider`; при повторном открытии восстанавливается из файла.
-- Пазл Image собран из пронумерованных плиток; `GameImageSelection` детерминированно задаёт seed, чтобы стартовое положение было одинаковым у всех игроков.
-- Таймер вынесен в `GameTimer` с `ValueNotifier`; сворачивание приложения во время боя фиксируется как поражение.
+- Пазл Image: детерминированный seed (`GameImageSelection`), `GridView` с плитками.
+- Таймер вынесен в `GameTimer` (`ValueNotifier`), `Timer` отменяется в `dispose`; сворачивание во время боя — поражение.
+- Сборка release: `flutter build apk --release`, tree-shaking шрифтов, minSdk 34.
+
+```mermaid
+flowchart LR
+  UI[UI/виджеты] --> S[State + ValueNotifier]
+  S --> D[Domain]
+  D --> R[(SharedPreferences)]
+  D --> N[(network_layer API)]
+  S --> T[Timer/Animation]
+  T -->|dispose/cancel| S
+  UI --> C[Image.asset cacheWidth]
+```
 
 ![дизайн игры](fig/s4.png)
 

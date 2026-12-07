@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 import 'package:network_layer/network_layer.dart';
@@ -99,10 +101,19 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         color: AppColors.inputBg,
                       ),
                       const CircularProgressIndicator(
-                        value: 0.82,
+                        value: 0.62,
                         strokeWidth: 15,
-                        color: AppColors.primary,
+                        color: AppColors.accent,
                         strokeCap: StrokeCap.round,
+                      ),
+                      Transform.rotate(
+                        angle: 0.62 * 2 * math.pi,
+                        child: const CircularProgressIndicator(
+                          value: 0.2,
+                          strokeWidth: 15,
+                          color: AppColors.primary,
+                          strokeCap: StrokeCap.round,
+                        ),
                       ),
                       Center(
                         child: Text(
@@ -122,7 +133,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         Container(
                           width: 12,
                           height: 12,
-                          color: AppColors.primary,
+                          color: AppColors.accent,
                         ),
                         const SizedBox(width: 8),
                         Text(
@@ -137,7 +148,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         Container(
                           width: 12,
                           height: 12,
-                          color: AppColors.accent,
+                          color: AppColors.primary,
                         ),
                         const SizedBox(width: 8),
                         Text(
@@ -171,6 +182,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 _buildBar(50, 'Su', true),
               ],
             ),
+            SizedBox(height: MediaQuery.paddingOf(context).bottom + 120),
           ],
         ),
       ),

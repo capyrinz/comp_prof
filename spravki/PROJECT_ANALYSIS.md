@@ -10,6 +10,7 @@
 - Визуальные описания экранов взяты из `assets/tz.md`; явные требования задания имеют приоритет над TZ (чат — только вкладка-заглушка, 5 вкладок, без Яндекс Метрики).
 - Зависимости: `network_layer` и `ui_kit` подключены через `path`, `image_picker`, `path_provider`, `shared_preferences`, `flutter_local_notifications`, `timezone`, `image`.
 - `ui_kit` использует шрифт Poppins (веса 400, 500, 600, 700, 800); размеры и начертания не менялись.
+- Иконки нижнего бара и бокового меню берутся из `assets/icons/` (PNG Figma), с fallback на Material icons через `AppIcon`/`errorBuilder`.
 
 ## 2. Архитектура
 
@@ -29,7 +30,8 @@
 
 ### Б. Верстка и сценарии
 - Экраны по `tz.md`: Splash, онбординг 1–3, Create Account/Login, Landing, Side Menu, Schedule Game, Success, Discover Combats, Combat Information, Player Information, Statistics, Game Image, Game Circle, Game End.
-- Landing: 4 карточки (Schedule, Statistics, Discover Combats, Message Players) и 5 вкладок (Statistics, Discover, Schedule, Chat, Profile).
+- Landing: 4 карточки (Schedule, Statistics, Discover Combats, Message Players) и 5 вкладок (Statistics, Discover, Schedule, Chat, Profile); центральная Schedule открывает Schedule Game.
+- `MainShell` хранит Drawer и нижнюю панель: меню открывается поверх бара, контент вкладок имеет нижний отступ под панель и safe area.
 - Чат реализован только как вкладка-заглушка без переписки; карточка Message Players показывает уведомление о будущем функционале.
 - Login/Registration: валидация, соц-иконки, `Forgot Password?`, ссылки на Privacy Policy и User Agreement. Без `API_BASE_URL` работает тестовый вход `demo@gametime.app` / `123456`.
 - Registration после успеха ведёт в Login; Login сохраняет вход и последний экран.
@@ -82,7 +84,7 @@ cd C:\network_layer && flutter test
 
 ## 6. Соседние репозитории
 
-- `C:\ui_kit`: шрифт Poppins, нижняя панель по умолчанию имеет 5 пунктов (Statistics, Discover, Schedule, Chat, Profile) и плавно перемещающийся выступ.
+- `C:\ui_kit`: шрифт Poppins, нижняя панель по умолчанию имеет 5 равных пунктов (Statistics, Discover, Schedule, Chat, Profile); купол и активный круг перетекают за выбранной вкладкой.
 - `C:\network_layer`: контрактные тесты и сетевой слой без изменений по метрике.
 - `fig/s1.png`–`s8.png` оставлены как эталоны; новые экспорты дизайна не добавлялись.
 
@@ -102,7 +104,7 @@ cd C:\network_layer && flutter test
 
 - Экраны Publish/Discover/Combat Information/Statistics/Profile используют визуальные данные; доменные репозитории игр/статистики и вызовы 11 сетевых запросов из UI ещё не подключены.
 - `saveGameResult` не вызывается из игровых экранов: результат не попадает в статистику сервера.
-- Privacy Policy/User Agreement открываются как текст из `.txt`; для показа исходного PDF нужен pdf-viewer.
+- Privacy Policy/User Agreement доступны в `.txt` и `.pdf`; экран показывает текст, PDF лежит в `assets/docs/`.
 - StoryBook в `C:\ui_kit\example` — одна страница-витрина, а не Widgetbook с отдельными story и controls.
 - Часть мелких элементов `tz.md` (TO-поле, многострочное описание, 4 аватара, вкладки Image/Clips) остаётся упрощённой.
 - Ветки/PR, презентация и карточки RuStore создаются во внешних системах и в репозитории не хранятся.

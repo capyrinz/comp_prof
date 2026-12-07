@@ -143,7 +143,7 @@ class _GameImageScreenState extends State<GameImageScreen>
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
-              Navigator.of(context).pop();
+              unawaited(_finish('lose'));
             },
             child: const Text('Выйти'),
           ),

@@ -88,6 +88,7 @@ class _SplashScreenState extends State<SplashScreen> {
     AppRoutes.discoverCombats => const MainShell(initialIndex: 1),
     AppRoutes.scheduleGame => const ScheduleGameScreen(),
     AppRoutes.playerInformation => const MainShell(initialIndex: 4),
+    AppRoutes.chat => const MainShell(initialIndex: 3),
     _ => const MainShell(),
   };
 
@@ -96,6 +97,7 @@ class _SplashScreenState extends State<SplashScreen> {
     AppRoutes.discoverCombats => AppRoutes.discoverCombats,
     AppRoutes.scheduleGame => AppRoutes.scheduleGame,
     AppRoutes.playerInformation => AppRoutes.playerInformation,
+    AppRoutes.chat => AppRoutes.chat,
     _ => AppRoutes.landing,
   };
 
