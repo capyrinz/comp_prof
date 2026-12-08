@@ -7,7 +7,8 @@ import 'package:network_layer/network_layer.dart';
 import '../di/dependency_scope.dart';
 import '../navigation/app_routes.dart';
 import '../widgets/game_timer.dart';
-import 'game_end_screen.dart';
+import '../widgets/success_overlay.dart';
+import 'main_shell.dart';
 
 /// Экран игры Circle (Собери круги от большего к меньшему).
 ///
@@ -117,8 +118,20 @@ class _GameCircleScreenState extends State<GameCircleScreen>
     _timer?.cancel();
     _isPlaying = false;
     if (!mounted) return;
-    await Navigator.of(context).pushReplacement(
-      AppRoutes.route(AppRoutes.gameEnd, GameEndScreen(status: status)),
+
+    final SuccessOverlayResult? result = await SuccessOverlay.show(
+      context,
+      status == 'win' ? SuccessOverlayType.winner : SuccessOverlayType.lose,
+    );
+    if (!mounted) return;
+
+    final bool openDiscover = result == SuccessOverlayResult.primary;
+    Navigator.of(context).pushAndRemoveUntil(
+      AppRoutes.route(
+        openDiscover ? AppRoutes.discoverCombats : AppRoutes.landing,
+        MainShell(initialIndex: openDiscover ? 1 : 2),
+      ),
+      (Route<dynamic> route) => false,
     );
   }
 

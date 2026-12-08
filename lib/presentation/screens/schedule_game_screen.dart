@@ -4,9 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 import 'package:network_layer/network_layer.dart';
 
-import 'success_screen.dart';
 import '../di/dependency_scope.dart';
 import '../navigation/app_routes.dart';
+import '../widgets/success_overlay.dart';
+import 'main_shell.dart';
 
 /// Класс отвечает за создание игры, выбор даты, времени и настройку уведомлений.
 ///
@@ -155,7 +156,7 @@ class _ScheduleGameScreenState extends State<ScheduleGameScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.inputLine),
+                        border: Border.all(color: AppColors.primary),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Column(
@@ -179,7 +180,7 @@ class _ScheduleGameScreenState extends State<ScheduleGameScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.inputLine),
+                        border: Border.all(color: AppColors.primary),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Column(
@@ -277,11 +278,21 @@ class _ScheduleGameScreenState extends State<ScheduleGameScreen> {
                   ),
                 );
 
-                if (mounted) {
-                  await navigator.pushReplacement(
-                    AppRoutes.route(AppRoutes.success, const SuccessScreen()),
-                  );
-                }
+                if (!mounted) return;
+                final SuccessOverlayResult? result = await SuccessOverlay.show(
+                  this.context,
+                  SuccessOverlayType.published,
+                );
+                if (!mounted) return;
+                final bool openStatistics =
+                    result == SuccessOverlayResult.primary;
+                navigator.pushAndRemoveUntil(
+                  AppRoutes.route(
+                    openStatistics ? AppRoutes.statistics : AppRoutes.landing,
+                    MainShell(initialIndex: openStatistics ? 0 : 2),
+                  ),
+                  (Route<dynamic> route) => false,
+                );
               },
             ),
           ],

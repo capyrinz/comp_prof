@@ -255,7 +255,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                   radius: 20,
                                   child: const Icon(
                                     Icons.g_mobiledata,
-                                    color: Colors.white,
+                                    color: AppColors.white,
                                     size: 30,
                                   ),
                                 ),
@@ -265,7 +265,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                   radius: 20,
                                   child: const Icon(
                                     Icons.facebook,
-                                    color: Colors.white,
+                                    color: AppColors.white,
                                     size: 30,
                                   ),
                                 ),

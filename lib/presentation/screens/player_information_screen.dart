@@ -323,7 +323,7 @@ class _PlayerInformationScreenState extends State<PlayerInformationScreen> {
                 ],
               ),
             ),
-            SizedBox(height: MediaQuery.paddingOf(context).bottom + 120),
+            SizedBox(height: MediaQuery.viewPaddingOf(context).bottom + 120),
           ],
         ),
       ),

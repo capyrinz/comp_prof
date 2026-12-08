@@ -42,53 +42,56 @@ class _DiscoverCombatsScreenState extends State<DiscoverCombatsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: AppColors.white,
       body: SafeArea(
         child: Column(
           children: [
             // Шапка (Розовая)
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Discover\nCombats',
-                        style: AppTextStyles.title2Semibold.copyWith(
-                          color: AppColors.white,
-                          height: 1.1,
+            Container(
+              color: AppColors.primary,
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'Discover\nCombats',
+                          style: AppTextStyles.title2Semibold.copyWith(
+                            color: AppColors.white,
+                            height: 1.1,
+                          ),
                         ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        'FILTER',
-                        style: AppTextStyles.captionSemibold.copyWith(
-                          color: AppColors.white,
+                        const Spacer(),
+                        Text(
+                          'FILTER',
+                          style: AppTextStyles.captionSemibold.copyWith(
+                            color: AppColors.white,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(30),
+                      ],
                     ),
-                    child: const TextField(
-                      decoration: InputDecoration(
-                        hintText: 'Search Combat',
-                        prefixIcon: Icon(
-                          Icons.search,
-                          color: AppColors.primary,
+                    const SizedBox(height: 16),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: const TextField(
+                        decoration: InputDecoration(
+                          hintText: 'Search Combat',
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: AppColors.primary,
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(vertical: 14),
                         ),
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(vertical: 14),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
 
@@ -140,7 +143,7 @@ class _DiscoverCombatsScreenState extends State<DiscoverCombatsScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            border: Border.all(color: AppColors.inputLine),
+                            border: Border.all(color: AppColors.primary),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
@@ -183,7 +186,7 @@ class _DiscoverCombatsScreenState extends State<DiscoverCombatsScreen> {
                         '13:30 AM',
                       ),
                       SizedBox(
-                        height: MediaQuery.paddingOf(context).bottom + 120,
+                        height: MediaQuery.viewPaddingOf(context).bottom + 120,
                       ),
                     ],
                   ),
@@ -238,7 +241,7 @@ class _DiscoverCombatsScreenState extends State<DiscoverCombatsScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          border: Border.all(color: AppColors.inputLine),
+          border: Border.all(color: AppColors.primary),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -278,39 +281,50 @@ class _DiscoverCombatsScreenState extends State<DiscoverCombatsScreen> {
               ),
             ),
 
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  'Date',
-                  style: AppTextStyles.caption2Regular.copyWith(
-                    fontSize: 10,
-                    color: AppColors.description,
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Date',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption2Regular.copyWith(
+                      fontSize: 10,
+                      color: AppColors.description,
+                    ),
                   ),
-                ),
-                Text(
-                  time,
-                  style: AppTextStyles.caption2Regular.copyWith(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
+                  Text(
+                    time,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption2Regular.copyWith(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                Text(
-                  'Winning Price',
-                  style: AppTextStyles.caption2Regular.copyWith(
-                    fontSize: 10,
-                    color: AppColors.description,
+                  Text(
+                    'Winning Price',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption2Regular.copyWith(
+                      fontSize: 10,
+                      color: AppColors.description,
+                    ),
                   ),
-                ),
-                Text(
-                  '\$500',
-                  style: AppTextStyles.caption2Regular.copyWith(
-                    fontSize: 10,
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
+                  Text(
+                    '\$500',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption2Regular.copyWith(
+                      fontSize: 10,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),

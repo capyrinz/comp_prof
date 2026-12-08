@@ -23,10 +23,11 @@
 ## Слайд 3. Что реализовано
 
 - Splash с фирменным блоком и `Graphics1.png`, три экрана онбординга с `onBoard1–3.png`, Login и Registration с `login.png`/`createAcc.png`, Landing с четырьмя карточками `card1–4.png`.
-- Нижняя навигация: 5 равноправных вкладок (Statistics, Discover, Schedule, Chat, Profile) в `Row` по `screenWidth / 5`; розовый купол с белым активным кругом перетекает за выбранной вкладкой, центральная Schedule открывает Schedule Game; `extendBody: true`, SafeArea и нижний отступ контента.
+- Нижняя навигация: 5 равноправных вкладок (Statistics, Discover, Schedule, Chat, Profile) в `Row` по `screenWidth / 5`; розовый купол с белым активным кругом перетекает за выбранной вкладкой, подписи остаются видимыми, центральная Schedule открывает Schedule Game; `extendBody: true`, безопасный нижний отступ и запас контента под панель.
 - Schedule Game, Discover Combats (демо-данные), Combat Information.
 - Player Information, Statistics с тремя метриками: THIS WEEK EARNINGS / Played Games / Scheduled Games.
-- Game Image с пронумерованными плитками, Game Circle, Game End, Success; политика и соглашение доступны в меню.
+- Game Image с пронумерованными плитками, Game Circle; успешные состояния Published / Join / Winner и поражение — модальные оверлеи с `BackdropFilter` поверх текущего экрана, без отдельной карточки; политика и соглашение доступны в меню.
+- Splash использует `assets/icons/gametimeSplash.png`; success-оверлеи — `assets/icons/SuccessIcon.png`.
 - Локальные уведомления, сохранение сессии и последнего экрана после перезапуска.
 - Иконки бокового меню и нижнего бара — PNG из Figma (`assets/icons/`), аватары — `avatarDefault.png`; розовая обводка только у Scott Brown.
 
@@ -98,6 +99,8 @@ classDiagram
 - Таймер вынесен в `GameTimer` (`ValueNotifier`), `Timer` отменяется в `dispose`; сворачивание во время боя — поражение.
 - Сборка release: `flutter build apk --release`, tree-shaking шрифтов, minSdk 34.
 
+**Где взять диаграмму производительности:** выполнить `flutter run --profile` на эмуляторе/устройстве, открыть DevTools по ссылке из консоли, перейти в **Performance**, записать 10–15 секунд работы (переключение вкладок, открытие игры, скролл), сделать скриншот Frame Chart / Timeline и сохранить как `spravki/fig/performance.png`. Альтернативы: Android Studio Profiler (CPU/Memory) для Android и Xcode Instruments → Time Profiler для iOS — это ближайший аналог диаграммы из Xcode. На слайд вставить `![производительность](fig/performance.png)`.
+
 ```mermaid
 flowchart LR
   UI[UI/виджеты] --> S[State + ValueNotifier]
@@ -127,7 +130,8 @@ flowchart LR
 ## Слайд 7. Итоги и подготовка к RuStore
 
 - Архитектура и SOLID/DI: интерфейсы в domain, реализации в data, комментарии и логирование ключевых сценариев.
-- `network_layer`: 11 запросов и 16 тестов; `prof2`: 10 тестов; `ui_kit`: 10 тестов.
+- `network_layer`: 11 запросов и 16 тестов; `prof2`: 11 тестов; `ui_kit`: 11 тестов.
+- Успешные сценарии: Published / Join / Winner и Lose — единый модальный оверлей с blur-фоном, кнопкой действия и закрытием.
 - Демо-режим включается автоматически без API: `demo@gametime.app` / `123456`.
 - Release-сборка: `flutter build apk --release`; `applicationId = ru.gametime.prof2`, Android 14+ (minSdk 34), iOS 18+, INTERNET и POST_NOTIFICATIONS, иконка GAMETIME.
 - Скриншоты для RuStore снимаются обычным `flutter run`; дизайн-эталоны — `fig/s1.png`–`s8.png`.

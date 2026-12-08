@@ -154,7 +154,7 @@ class _LandingScreenState extends State<LandingScreen> {
                 );
               },
             ),
-            const SizedBox(height: 120),
+            SizedBox(height: MediaQuery.viewPaddingOf(context).bottom + 120),
           ],
         ),
       ),

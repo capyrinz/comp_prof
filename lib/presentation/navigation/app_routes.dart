@@ -21,9 +21,6 @@ class AppRoutes {
   static const String combatInformation = '/combat-information';
   static const String gameImage = '/game-image';
   static const String gameCircle = '/game-circle';
-  static const String gameEnd = '/game-end';
-  static const String success = '/success';
-  static const String joinSuccess = '/join-success';
   static const String playerInformation = '/player-information';
   static const String chat = '/chat';
 

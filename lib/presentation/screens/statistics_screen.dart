@@ -182,7 +182,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 _buildBar(50, 'Su', true),
               ],
             ),
-            SizedBox(height: MediaQuery.paddingOf(context).bottom + 120),
+            SizedBox(height: MediaQuery.viewPaddingOf(context).bottom + 120),
           ],
         ),
       ),

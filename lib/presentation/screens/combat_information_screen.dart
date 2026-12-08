@@ -4,6 +4,8 @@ import 'package:network_layer/network_layer.dart';
 
 import '../navigation/app_routes.dart';
 import '../widgets/app_avatar.dart';
+import '../widgets/success_overlay.dart';
+import 'main_shell.dart';
 import 'game_image_screen.dart';
 import 'game_circle_screen.dart';
 
@@ -152,7 +154,7 @@ class _CombatInformationScreenState extends State<CombatInformationScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                border: Border.all(color: AppColors.inputLine),
+                border: Border.all(color: AppColors.primary),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -184,12 +186,30 @@ class _CombatInformationScreenState extends State<CombatInformationScreen> {
             const SizedBox(height: 32),
             AppButton(
               text: 'Join Combat!',
-              onPressed: () {
+              onPressed: () async {
                 AppLogger.info(
                   'CombatInformationScreen',
                   'Пользовательский ввод',
                   'Нажата кнопка "Join Combat!"',
                 );
+
+                final SuccessOverlayResult? result = await SuccessOverlay.show(
+                  context,
+                  SuccessOverlayType.joined,
+                );
+                if (!context.mounted) return;
+
+                if (result == SuccessOverlayResult.primary) {
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    AppRoutes.route(
+                      AppRoutes.discoverCombats,
+                      const MainShell(initialIndex: 1),
+                    ),
+                    (Route<dynamic> route) => false,
+                  );
+                  return;
+                }
 
                 if (widget.category == 'Circle') {
                   Navigator.push(

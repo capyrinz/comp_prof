@@ -7,6 +7,7 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../domain/repositories/session_repository.dart';
 import '../di/dependency_scope.dart';
 import '../navigation/app_routes.dart';
+import '../widgets/app_icon.dart';
 import '../widgets/app_image.dart';
 import 'main_shell.dart';
 import 'onboarding_screen.dart';
@@ -121,10 +122,11 @@ class _SplashScreenState extends State<SplashScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.sports_esports,
+                    const AppIcon(
+                      'assets/icons/gametimeSplash.png',
                       size: 100,
-                      color: AppColors.white,
+                      fallback: Icons.sports_esports,
+                      fallbackColor: AppColors.white,
                     ),
                     const SizedBox(height: 16),
                     Text(

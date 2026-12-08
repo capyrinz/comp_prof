@@ -19,7 +19,7 @@
 | Готово к разработке | В работе (макс. 2) | Готово к тестированию | Завершена (эксперты) |
 |---|---|---|---|
 | Спринт 6: презентация, RuStore, скриншоты | presentation — пользователь | — | — |
-| Спринт 5: Game Circle, авто-завершение, Game End | — | `06772a0`: `game_circle_screen.dart`, `game_end_screen.dart` | после проверки экспертом |
+| Спринт 5: Game Circle, авто-завершение, Success Overlay | — | `06772a0`: `game_circle_screen.dart`, `success_overlay.dart` | после проверки экспертом |
 | Спринт 4: Discover, Combat Information, Player, Statistics, Game Image, уведомления | — | `06772a0`: экраны и `local_notification_service.dart` | после проверки экспертом |
 | Спринт 3: Splash, онбординг, вход, Landing, Schedule, сессия, камера/галерея | — | `06772a0`: `main.dart`, DI, data/domain, экраны входа | после проверки экспертом |
 | Спринт 2: сетевая библиотека и тесты | — | `C:\network_layer` — 16/16 | после проверки экспертом |
@@ -36,7 +36,7 @@
 `C:\network_layer\pubspec.yaml`, `src\network_exceptions.dart`, `src\app_logger.dart`, `src\api_client.dart`, `src\api_endpoints.dart`, `src\models.dart`, `src\network_api.dart`, `test\network_layer_test.dart`, `test\support\mock_web_server.dart`, `README.md`, `CHANGELOG.md`.
 
 ### Спринт 3 — вход, хранение, камера
-`lib\main.dart`, `data\config\app_config.dart`, `domain\entities`, `domain\repositories`, `domain\services`, `domain\validators`, `data\repositories`, `data\services\noop_analytics_service.dart`, `data\services\local_notification_service.dart`, `presentation\di`, `presentation\navigation`, экраны входа, `landing_screen.dart`, `side_menu.dart`, `schedule_game_screen.dart`, `success_screen.dart`, `legal_document_screen.dart`.
+`lib\main.dart`, `data\config\app_config.dart`, `domain\entities`, `domain\repositories`, `domain\services`, `domain\validators`, `data\repositories`, `data\services\noop_analytics_service.dart`, `data\services\local_notification_service.dart`, `presentation\di`, `presentation\navigation`, экраны входа, `landing_screen.dart`, `side_menu.dart`, `schedule_game_screen.dart`, `success_overlay.dart`, `legal_document_screen.dart`.
 
 `AppConfig`: только `API_BASE_URL` и `NOTIFICATION_TIMEZONE`; `APPMETRICA_API_KEY` удалён. Без `API_BASE_URL` используется `DemoAuthRepository` (`demo@gametime.app` / `123456`).
 
@@ -44,7 +44,7 @@
 `lib\domain\entities\game_image_selection.dart`, `image_limits.dart`, `presentation\widgets\game_timer.dart`, экраны `discover_combats_screen.dart`, `combat_information_screen.dart`, `player_information_screen.dart`, `statistics_screen.dart`, `game_image_screen.dart`. Пазл — пронумерованные плитки, `puzzle_painter.dart` удалён.
 
 ### Спринт 5 — Circle и завершение
-`presentation\screens\game_circle_screen.dart`, `game_end_screen.dart`, `join_success_screen.dart`; сворачивание фиксируется как поражение.
+`presentation\screens\game_circle_screen.dart`, `presentation\widgets\success_overlay.dart`; сворачивание фиксируется как поражение.
 
 ### Спринт 6 — подготовка продукта
 `PROJECT_ANALYSIS.md`, `schedule.md`, `IMAGE_REPLACEMENT_GUIDE.md`, презентация, APK, скриншоты `fig/s1.png`–`s8.png`, финальные `flutter analyze`, `flutter build apk --release`, `C:\network_layer\flutter test`, `C:\ui_kit\flutter test`.
@@ -56,4 +56,4 @@
 ## Статус
 
 - База кода: `HEAD` `06772a0`; интеграция ассетов, Poppins и правки логики не закоммичены.
-- Проверки: `flutter analyze` — без замечаний; `C:\prof2` — 10/10; `C:\network_layer` — 16/16; `C:\ui_kit` — 10/10; APK собирается в `build\app\outputs\flutter-apk\app-release.apk`.
+- Проверки: `flutter analyze` — без замечаний; `C:\prof2` — 11/11; `C:\network_layer` — 16/16; `C:\ui_kit` — 11/11; APK собирается в `build\app\outputs\flutter-apk\app-release.apk`.

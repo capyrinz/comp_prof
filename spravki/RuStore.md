@@ -22,3 +22,16 @@
 - iOS: deployment target 18.0 (в проекте), bundle `ru.gametime.prof2`.
 - Демо-вход (без `API_BASE_URL`): `demo@gametime.app` / `123456`.
 - Реальный режим: запуск с `--dart-define=API_BASE_URL=https://...`
+
+
+## Чек-лист перед отправкой
+
+- **Подпись release:** создать upload-keystore, добавить `android/key.properties` (не коммитить), настроить `signingConfigs.release` в `android/app/build.gradle.kts`; проверить `flutter build appbundle --release`. Debug-подпись для RuStore не подходит.
+- **Версия:** поднять `version` в `pubspec.yaml` (`versionName` + `versionCode`), проверить `applicationId = ru.gametime.prof2`.
+- **Иконка 1024×1024** и feature graphic: подготовить отдельные PNG; текущая иконка приложения — `assets/images/onBoard3.png` (mipmap уже сгенерированы).
+- **Скриншоты:** снять на эмуляторе/устройстве после финальной сборки: Splash, Onboarding, Login, Landing, Schedule, Discover, Combat Information, Game Image, Game Circle, Statistics, Profile, успешный оверлей. Эталоны `fig/s1.png–s8.png` — только для дизайна, не для публикации.
+- **Политика конфиденциальности:** указать публичную ссылку (URL) для RuStore; PDF/TXT уже лежат в `assets/docs/`, но модератору обычно нужна именно ссылка.
+- **Возрастной рейтинг и категория:** заполнить по фактическому контенту; не оставлять пустыми.
+- **Разрешения:** проверить, что `INTERNET` и `POST_NOTIFICATIONS` обоснованы в описании; уведомления запрашиваются в рантайме.
+- **Тест на чистой установке:** скачать APK/AAB, пройти онбординг, демо-вход, создать игру, открыть Discover/Combat, запустить Image/Circle, свернуть во время игры (должно быть поражение), проверить SafeArea на Android с тремя кнопками навигации.
+- **API:** перед публикацией либо указать рабочий `API_BASE_URL`, либо явно оставить демо-режим и описать его в карточке приложения.

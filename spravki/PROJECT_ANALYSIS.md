@@ -29,7 +29,7 @@
 - Публичные классы и события логируются уровнями DEBUG/INFO/ERROR.
 
 ### Б. Верстка и сценарии
-- Экраны по `tz.md`: Splash, онбординг 1–3, Create Account/Login, Landing, Side Menu, Schedule Game, Success, Discover Combats, Combat Information, Player Information, Statistics, Game Image, Game Circle, Game End.
+- Экраны по `tz.md`: Splash, онбординг 1–3, Create Account/Login, Landing, Side Menu, Schedule Game, Discover Combats, Combat Information, Player Information, Statistics, Game Image, Game Circle. Успех/победа/поражение показаны модальным оверлеем поверх текущего экрана.
 - Landing: 4 карточки (Schedule, Statistics, Discover Combats, Message Players) и 5 вкладок (Statistics, Discover, Schedule, Chat, Profile); центральная Schedule открывает Schedule Game.
 - `MainShell` хранит Drawer и нижнюю панель: меню открывается поверх бара, контент вкладок имеет нижний отступ под панель и safe area.
 - Чат реализован только как вкладка-заглушка без переписки; карточка Message Players показывает уведомление о будущем функционале.
@@ -53,11 +53,11 @@
 
 ### Е. Тесты
 - `C:\network_layer`: 16/16 контрактных тестов.
-- `C:\prof2`: 10/10 тестов (авторизация, валидатор email, выбор ассета, splash/онбординг).
+- `C:\prof2`: 11/11 тестов (авторизация, валидатор email, выбор ассета, splash/онбординг, success-оверлей).
 
 ### Ж. Презентация
 - APK, презентация и скриншоты из `fig/`; метрика не используется по требованию пользователя.
-- Диаграмма активности: `Splash → Onboarding → Registration → Login → Landing → Discover → Combat Information → Game Image → Game End`.
+- Диаграмма активности: `Splash → Onboarding → Registration → Login → Landing → Discover → Combat Information → Game Image → Success Overlay`.
 
 ## 4. Производительность
 
@@ -79,12 +79,12 @@ cd C:\network_layer && flutter test
 
 - `flutter analyze` — `No issues found!`.
 - `C:\network_layer`: `16/16`.
-- `C:\prof2`: `flutter test` — 10/10.
+- `C:\prof2`: `flutter test` — 11/11.
 - APK: `build\app\outputs\flutter-apk\app-release.apk`.
 
 ## 6. Соседние репозитории
 
-- `C:\ui_kit`: шрифт Poppins, нижняя панель по умолчанию имеет 5 равных пунктов (Statistics, Discover, Schedule, Chat, Profile); купол и активный круг перетекают за выбранной вкладкой.
+- `C:\ui_kit`: шрифт Poppins, нижняя панель по умолчанию имеет 5 равных пунктов (Statistics, Discover, Schedule, Chat, Profile); купол и активный круг перетекают за выбранной вкладкой, подписи видимы, учитывается safe area.
 - `C:\network_layer`: контрактные тесты и сетевой слой без изменений по метрике.
 - `fig/s1.png`–`s8.png` оставлены как эталоны; новые экспорты дизайна не добавлялись.
 
@@ -96,13 +96,14 @@ cd C:\network_layer && flutter test
 - Email ограничен нижним регистром, цифрами и зоной `.ru/.app` и т.п. по критерию.
 - Splash восстанавливает landing, statistics, discover, schedule и profile.
 - E-mail и профиль не пишутся в логи/события.
-- Game End показывает победу или поражение; сдача в Image и Circle ведёт в `GameEndScreen`.
-- Токены UIKit приведены к `tz.md`: `#FF3B64`, `#FFFFFF`, `#000000`, `#A0A0A0`, линия ввода розовая.
+- Успех/победа/поражение показываются через `SuccessOverlay` (`BackdropFilter` + blur): Published, Join, Winner, Lose; сдача в Image и Circle ведёт в Lose-оверлей.
+- Токены UIKit приведены к Figma: primary `#FF3B64`, white `#F7F7F7`, black `#2D2C2C`, inputStroke `#E6E6E6`, cardStroke `#F2F2F2`, description `#8787A1`.
 - `ApiClient` ограничивает по таймауту и отправку, и чтение тела ответа; документация сети исправлена.
 
 Осталось до полного соответствия (требует отдельного объёма работ):
 
 - Экраны Publish/Discover/Combat Information/Statistics/Profile используют визуальные данные; доменные репозитории игр/статистики и вызовы 11 сетевых запросов из UI ещё не подключены.
+- При появлении реального API регистрация, вход и активная сессия потребуют серверной базы данных. Отдельная БД не входит в критерии клиентского приложения: клиент уже работает через абстракции `AuthRepository`/`INetworkApi`, а без `API_BASE_URL` включён демо-режим.
 - `saveGameResult` не вызывается из игровых экранов: результат не попадает в статистику сервера.
 - Privacy Policy/User Agreement доступны в `.txt` и `.pdf`; экран показывает текст, PDF лежит в `assets/docs/`.
 - StoryBook в `C:\ui_kit\example` — одна страница-витрина, а не Widgetbook с отдельными story и controls.

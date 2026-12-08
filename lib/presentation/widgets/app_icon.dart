@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 /// Отображает PNG-иконку из assets/icons с безопасным fallback.
 ///
@@ -35,7 +36,7 @@ class AppIcon extends StatelessWidget {
         return Icon(
           fallback ?? Icons.circle_outlined,
           size: size,
-          color: fallbackColor ?? color ?? Colors.white,
+          color: fallbackColor ?? color ?? AppColors.white,
         );
       },
     );

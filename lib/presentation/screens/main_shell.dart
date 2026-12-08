@@ -178,7 +178,7 @@ class _ChatTab extends StatelessWidget {
       ),
       body: Padding(
         padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + 120,
+          bottom: MediaQuery.viewPaddingOf(context).bottom + 120,
         ),
         child: Center(
           child: Text(

@@ -66,7 +66,7 @@ class SideMenu extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Divider(color: AppColors.cardLine),
+            const Divider(color: AppColors.cardStroke),
             const SizedBox(height: 8),
             Expanded(
               child: ListView(
