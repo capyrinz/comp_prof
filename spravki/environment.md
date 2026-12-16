@@ -42,21 +42,46 @@ flutter run -d <device_id>
 `platform-tools`; при зависании — `adb kill-server` и `adb start-server`,
 затем Cold Boot AVD.
 
-## 4. Подключение API
+## 4. API и режимы запуска
 
 Адрес API хранится в `lib/data/config/app_config.dart` и читается из
-`API_BASE_URL`. Без переменной приложение работает в демо-режиме:
-`demo@gametime.app` / `123456`.
+`API_BASE_URL`. Это compile-time константа (`String.fromEnvironment`), поэтому
+её значение фиксируется при запуске или сборке.
 
-Запуск с API:
+### Демо-режим
+
+Если `API_BASE_URL` не задан, `main.dart` создаёт `DemoAuthRepository`.
+Демо-вход: `demo@gametime.app` / `123456`. Сборка без API не требует терминала:
+обычный запуск из IDE или установленный APK работают в демо-режиме.
+
+### Режим с реальным API
 
 ```bash
 flutter run --dart-define=API_BASE_URL=https://example.com/api
+flutter run -d <device_id> --dart-define=API_BASE_URL=https://example.com/api
+flutter build apk --release --dart-define=API_BASE_URL=https://example.com/api
 ```
+
+`device_id` берётся из `flutter devices`; для эмулятора это обычный способ проверить реальные данные.
+
+`--dart-define` нужен только при запуске/сборке с реальным сервером. В
+продакшн-процессе его задают один раз в конфигурации сборки/CI; пользователь
+приложения ничего вводить не должен. Если сервер недоступен, `network_layer`
+возвращает сетевую ошибку, `ApiAuthRepository` превращает её в `AuthFailure`,
+а UI показывает сообщение.
 
 При необходимости часовой пояс уведомлений задаётся так же:
 `--dart-define=NOTIFICATION_TIMEZONE=Europe/Moscow`.
 Дополнительные JSON-файлы не нужны.
+
+### Что уже подключено к API
+
+- Login и Registration используют `AuthRepository` → `INetworkApi`.
+- `network_layer` содержит 11 методов: login, register, update profile,
+  get profile, logout, create game, list games, game info, join game, player
+  statistics, save game result.
+- Остальные экраны сейчас используют демо-данные; после выдачи API их нужно
+  перевести на соответствующие методы `network_layer`.
 
 ## 5. Куда вставлять API
 
@@ -102,6 +127,7 @@ APK: `C:\prof2\build\app\outputs\flutter-apk\app-release.apk`.
 - Gradle не скачивает зависимости — проверить интернет и прокси, затем
   `flutter clean && flutter pub get`.
 - Эмулятор не стартует — обновить Android Emulator/Hypervisor в SDK Manager.
-- Приложение не видит API — проверить `--dart-define=API_BASE_URL=...`,
-  перезапустить приложение (значения `String.fromEnvironment` компилируются
-  при запуске).
+- Приложение не видит API — проверить, что сборка/запуск выполнены с
+  `--dart-define=API_BASE_URL=...`, перезапустить приложение (значения
+  `String.fromEnvironment` компилируются при запуске); если define не задан,
+  приложение корректно работает в демо-режиме.
